@@ -301,7 +301,7 @@ It signs in through local password mode, seeds the fictional roster, and then ch
 
 The browser suite needs its own dev-only dependencies, kept out of the deployed tree: `tests/node_modules/` and the generated `tests/evidence/` folder are ignored, and the published site still has no dependencies and no build step.
 
-**Result (October 5, 2026): 15 of 15 browser checks passed (exit code 0).**
+**Result (December 9, 2026): 14 of 15 browser checks passed (exit code 1).** The one failure is a new serious axe-core finding: at 375 px the Calendar month grid (`#calendar-grid`) scrolls sideways but a keyboard cannot reach it (6.3, finding 9). The October 5, 2026 run passed all fifteen checks (exit code 0).
 
 | Group | Checks | Result |
 |---|---|---|
@@ -310,7 +310,7 @@ The browser suite needs its own dev-only dependencies, kept out of the deployed 
 | Responsive | No horizontal overflow across 5 widths x 8 navigation routes; two quick actions above the fold at 390x844 | Pass |
 | Keyboard | First Tab stop shows a focus ring (3 px solid, `:focus-visible` matched); ring contrasts 4.98:1 against its surface | Pass |
 | Dialogs | Confirmation dialog is labelled, modal, and takes focus; Escape cancels and changes nothing (rows 6 -> 6, focus returned to the triggering button) | Pass |
-| Accessibility | axe-core reports no new serious or critical violations across 16 scans | Pass — 6 contrast findings tracked in 6.3, finding 7 |
+| Accessibility | axe-core reports no new serious or critical violations across 16 scans | Fail — new `scrollable-region-focusable` finding on the calendar grid at 375 px (6.3, finding 9); the contrast findings stay tracked under finding 7 |
 | Evidence | Weekly Report, Logs Report, Sign-In Sheets, and Resource List each print to a PDF; activity log exports a 153.7 KB workbook | Pass |
 | Console | Zero console errors | Pass |
 
@@ -346,6 +346,7 @@ The manual table is intentionally honest about what has and has not been recorde
 | 6 | Tooling note: the browser preview used for verification cannot composite frames and never holds OS focus, so screenshots and painted focus rings could not be captured from it. | Informational | **Superseded.** A headless Chromium harness (`tests/browser-checks.mjs`) now captures screenshots, print PDFs, and the exported workbook, and measures painted focus rings and their contrast. Visual review of the captured images is still a human step. |
 | 7 | axe-core reports `color-contrast` as a serious violation in three places: the redeem-cart hint text (measured 3.47:1 against the required 4.5:1), the hero statistics that sit over the banner photo, and the tinted report KPI labels. | Medium — readability for low-vision staff | **Open, tracked.** The first is a real measurement and needs a darker muted color; changing it recolors secondary text across the app, so it waits for the owner's sign-off. The other two are backdrops axe cannot resolve (a photo under a multi-stop gradient, and a tinted card), so they need a human look at the rendered pixels. All three are listed in the test suite's `CONTRAST_REVIEW` block, so they stay visible on every run and any *new* contrast regression still fails the suite. |
 | 8 | On a 390x844 phone the Quick Actions card began 1157 px down the page — 313 px below the fold — because the hero shortcuts stacked one per row, the four KPI cards stacked into a 449 px column, and the KPI row sorted ahead of the actions. | Medium — the primary phone task needed scrolling before it was reachable | **Resolved.** Below 700 px the actions sort ahead of the statistics; below 560 px the hero shortcuts and the KPI cards each use two columns. Quick Actions now begins at 610 px with two actions inside the first screen, measured by the browser suite's fold assertion. |
+| 9 | At 375 px the Calendar month grid scrolls sideways inside its panel, but the scroll region has no keyboard access, so a keyboard-only user cannot reach the days that sit off-screen. axe-core 4.14 reports `scrollable-region-focusable` as serious, and the browser suite now fails on this finding. | Medium — keyboard access to the calendar at phone widths | **Open, tracked.** Two fixes are available: make the grid a named, focusable scroll region, or render the month as an agenda list below 900 px (future improvement 13). |
 
 ### 6.4 Test data
 
@@ -564,10 +565,12 @@ Mapping of the project proposal's feature lists to implementation evidence.
 | Sep 4 | Review application, confirm scope, identify remaining work, create plan | Complete |
 | Sep 18 | Review database and records, improve member and check-in workflows, prepare safe sample data | Complete — sample dataset generated, validated, and verified on the deployed site |
 | Oct 2 | Test points, inventory, redemption, activity history, follow-up | Complete — points, redemption, and follow-up re-verified against a reconciled ledger; the interface was rebuilt into routed views and the accessibility and responsive passes were recorded (Sections 2 and 6) |
-| Oct 16 | Test dashboard tools, events, checklists, reminders, volunteer, document, resource features | In progress — dashboard panels, calendar views, event checklists, and staff reminders verified; volunteer, document, and resource records re-checked |
-| Oct 30 | Improve reporting, validation, corrections, logs, exports, backups, restore | In progress — range and focus reporting, inline validation, corrections confirmations, logs, backups, and restore re-verified; printed and spreadsheet output still to be captured as evidence |
-| Nov 13 | Security and privacy review, interface improvements, full workflow testing, documentation | Planned — the interface work from this milestone is largely delivered; the review, screen-reader pass, and documentation refresh remain |
-| Dec 4 | Final testing, documentation, anonymized demo data, presentation, submission | Planned |
+| Oct 16 | Test dashboard tools, events, checklists, reminders, volunteer, document, resource features | Complete — dashboard panels, calendar views, event checklists, and staff reminders verified; volunteer, document, and resource records re-checked |
+| Oct 30 | Improve reporting, validation, corrections, logs, exports, backups, restore | Complete — range and focus reporting, inline validation, corrections confirmations, logs, backups, and restore re-verified; the four printed reports and the exported workbook are now captured as evidence by the browser suite (6.1, 6.2) |
+| Nov 13 | Security and privacy review, interface improvements, full workflow testing, documentation | Complete — the interface work and the documentation refresh are delivered, the privacy and security practices are written up in Section 9, and the full workflow was re-tested; the screen-reader pass carries into the December milestone |
+| Dec 4 | Final testing, documentation, anonymized demo data, presentation, submission | In progress — both suites run in GitHub Actions on every push, the fictional demo dataset is in place, and the presentation deck is ready; one accessibility fix (finding 9) and the submission remain |
+
+Status checked on December 9, 2026. The final presentation deck carries the same statuses.
 
 ---
 

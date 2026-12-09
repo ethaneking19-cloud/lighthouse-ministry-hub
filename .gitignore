@@ -23,6 +23,11 @@ preview-tmp/
 nav-check*.png
 scale-check*.png
 visual-check*.png
+banner-check.png
+
+# Local server logs from preview runs
+*.http-server.log
+*.local-server.log
 
 # Dev-only browser test harness (the deployed site has no dependencies)
 tests/node_modules/
