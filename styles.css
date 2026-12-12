@@ -3577,3 +3577,147 @@ textarea[aria-invalid="true"],
     overflow-wrap: anywhere;
   }
 }
+
+/* ---- AWANA clubs ---- */
+.awana-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.awana-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px 16px;
+  border: 1px solid rgba(31, 61, 43, 0.12);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.6);
+}
+
+.awana-stat__label {
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #5c6b60;
+}
+
+.awana-stat__value {
+  font-size: 1.35rem;
+}
+
+.awana-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 16px;
+  align-items: end;
+  margin-top: 16px;
+}
+
+.awana-form button {
+  justify-self: start;
+}
+
+.awana-form__wide {
+  grid-column: 1 / -1;
+}
+
+.awana-roster,
+.awana-progress {
+  display: grid;
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.awana-club-group h3 {
+  margin: 0 0 8px;
+  font-size: 1rem;
+}
+
+.awana-clubber,
+.awana-progress__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  margin-bottom: 8px;
+  border: 1px solid rgba(31, 61, 43, 0.1);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.55);
+}
+
+.awana-clubber .person__name,
+.awana-progress__row .person__name {
+  font-weight: 600;
+}
+
+.awana-progress__tail {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.awana-badge {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(31, 61, 43, 0.08);
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.awana-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.awana-checklist {
+  display: grid;
+  gap: 8px;
+  margin: 14px 0;
+}
+
+.awana-checklist input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  min-width: 18px;
+  flex: none;
+  margin: 0;
+  accent-color: var(--green, #1f6b45);
+}
+
+.awana-checklist label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  border: 1px solid rgba(31, 61, 43, 0.1);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.55);
+}
+
+.awana-history {
+  display: grid;
+  gap: 6px;
+  margin-top: 12px;
+  font-size: 0.9rem;
+}
+
+@media (max-width: 640px) {
+  .awana-clubber,
+  .awana-progress__row {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+
+@media (max-width: 640px) {
+  .awana-form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

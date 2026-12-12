@@ -75,6 +75,10 @@
               <svg class="app-nav__icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m16.24 7.76-2.12 6.36-6.36 2.12 2.12-6.36z"/></svg>
               <span>Resources</span>
             </a>
+            <a href="#/awana" class="app-nav__link" data-route="awana">
+              <svg class="app-nav__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 4h6a4 4 0 0 1 4 4v12a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v12a3 3 0 0 1 3-3h7z"/></svg>
+              <span>AWANA</span>
+            </a>
             <a href="#/reports" class="app-nav__link" data-route="reports">
               <svg class="app-nav__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V10M18 20V4M6 20v-4"/></svg>
               <span>Reports</span>
@@ -1020,6 +1024,107 @@
             <h2 id="member-profile-title">Member Profile</h2>
           </div>
           <div id="member-profile-root" class="member-profile"></div>
+        </section>
+
+        <section id="awana-summary-card" class="card span-2" data-page="awana">
+          <div class="card__header">
+            <h2>AWANA Clubs</h2>
+          </div>
+          <p class="hint">
+            Club night records for the AWANA ministry. These clubbers are kept apart from the member
+            records, so points and care notes stay as they are.
+          </p>
+          <div id="awana-stats" class="awana-stats" aria-live="polite"></div>
+        </section>
+
+        <section id="awana-roster-card" class="card card--directory span-2" data-page="awana">
+          <div class="card__header">
+            <h2>Clubbers</h2>
+            <span id="awana-clubber-count" class="hint" aria-live="polite"></span>
+          </div>
+          <form id="awana-clubber-form" class="form awana-form">
+            <label>
+              First Name
+              <input type="text" name="firstName" required />
+            </label>
+            <label>
+              Last Name
+              <input type="text" name="lastName" required />
+            </label>
+            <label>
+              Club
+              <select id="awana-club-input" name="club"></select>
+            </label>
+            <label>
+              Grade
+              <input type="text" name="grade" placeholder="3rd grade" />
+            </label>
+            <label>
+              Parent or Guardian
+              <input type="text" name="guardianName" />
+            </label>
+            <label>
+              Guardian Phone
+              <input type="tel" name="guardianPhone" inputmode="numeric" pattern="[0-9]*" maxlength="15" />
+            </label>
+            <label class="awana-form__wide">
+              Notes
+              <input type="text" name="notes" placeholder="Allergies, pickup notes, and so on" />
+            </label>
+            <button type="submit" class="btn primary">Add Clubber</button>
+          </form>
+          <div id="awana-roster" class="awana-roster"></div>
+        </section>
+
+        <section id="awana-attendance-card" class="card span-2" data-page="awana">
+          <h2>Club Night Attendance</h2>
+          <div class="awana-controls">
+            <label>
+              Night
+              <input id="awana-session-date" type="date" />
+            </label>
+            <label>
+              Club
+              <select id="awana-session-club"></select>
+            </label>
+          </div>
+          <div id="awana-attendance-list" class="awana-checklist"></div>
+          <button id="awana-save-attendance" type="button" class="btn primary">Save Attendance</button>
+          <p id="awana-attendance-status" class="hint" role="status" aria-live="polite"></p>
+          <div id="awana-session-history" class="awana-history"></div>
+        </section>
+
+        <section id="awana-progress-card" class="card span-2" data-page="awana">
+          <h2>Handbook Progress</h2>
+          <p class="hint">Record each section a clubber passes. The award column shows what to hand out.</p>
+          <form id="awana-progress-form" class="form awana-form">
+            <label>
+              Clubber
+              <select id="awana-progress-clubber" name="clubberId"></select>
+            </label>
+            <label>
+              Book
+              <select id="awana-progress-book" name="book"></select>
+            </label>
+            <label>
+              Section
+              <input type="text" name="section" placeholder="1:4" required />
+            </label>
+            <label>
+              Date Passed
+              <input id="awana-progress-date" type="date" name="datePassed" />
+            </label>
+            <label>
+              Leader
+              <input type="text" name="leader" placeholder="Leader who signed it off" />
+            </label>
+            <label>
+              Award
+              <input type="text" name="award" placeholder="Badge or pin, if any" />
+            </label>
+            <button type="submit" class="btn primary">Record Section</button>
+          </form>
+          <div id="awana-progress-list" class="awana-progress"></div>
         </section>
 
         <section id="reports-card" class="card span-2" data-page="reports">

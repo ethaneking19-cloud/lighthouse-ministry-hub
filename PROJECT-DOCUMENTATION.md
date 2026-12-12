@@ -32,14 +32,14 @@ Lighthouse Ministry Hub is a **static single-page application** with an optional
 
 | Layer | Technology | Notes |
 |---|---|---|
-| Markup | `index.html` (1,149 lines) | One page holds every view; a hash router shows one view at a time |
-| Styling | `styles.css` (3,579 lines) | Custom design system; no CSS framework |
-| Application logic | `app.js` (7,514 lines) | Plain JavaScript, no build step, no bundler |
+| Markup | `index.html` (1,254 lines) | One page holds every view; a hash router shows one view at a time |
+| Styling | `styles.css` (3,723 lines) | Custom design system; no CSS framework |
+| Application logic | `app.js` (7,996 lines) | Plain JavaScript, no build step, no bundler |
 | Spreadsheet export | `xlsx.full.min.js` (vendored SheetJS) | Client-side `.xlsx` generation |
 | DOCX extraction | `mammoth.browser.min.js` (vendored) | Reads uploaded Word documents |
 | Authentication and shared state | Supabase Auth + Postgres | Loaded from CDN, with a local config stub |
 
-Total shipped application source is roughly 12,200 lines across the three primary files.
+Total shipped application source is roughly 12,973 lines across the three primary files.
 
 There is **no build step**. The repository is published as static files, which keeps deployment simple and makes the project inspectable by an instructor or a future maintainer without a toolchain.
 
@@ -56,6 +56,7 @@ The application is no longer one long scrolling page. A small hash router (`APP_
 | `#/rewards` | Points & Rewards | Award points, redemption cart, recent point activity |
 | `#/calendar` | Calendar & Tasks | Month grid, today view, next 30 days, event composer with checklists, shared staff reminders |
 | `#/resources` | Community Resources | Category groups with counts, search, printable handouts |
+| `#/awana` | AWANA Clubs | Club roster by club, club-night attendance, handbook progress, and awards to hand out |
 | `#/reports` | Reports | Range and focus reporting, printable reports, spreadsheet exports |
 | `#/admin` | Admin | Logs and backups, security, volunteers, documents, donors, items, corrections, settings |
 
@@ -173,6 +174,7 @@ The `state` object contains the following collections.
 | `staffTodosGlobal` | Shared staff to-do list | `title`, `done`, `ownerId`, `actor` |
 | `settings` | Organization name, hub name, dashboard subtitle | `organizationName`, `hubName`, `subtitle` |
 | `staffUsers` | Local-mode staff accounts only | `displayName`, `username`, `password` |
+| `awana` | AWANA club ministry, kept apart from member records | `clubbers` (`firstName`, `lastName`, `club`, `grade`, `guardianName`, `guardianPhone`, `notes`), `sessions` (`date`, `club`, `presentIds`), `progress` (`clubberId`, `book`, `section`, `datePassed`, `leader`, `award`, `awarded`) |
 
 **Ledger integrity rule.** `people[].points` is not an independent counter. Every change to a member's balance writes an `activity` entry that records the value *before* and *after* the change. This makes balances auditable and lets the undo feature restore a previous value exactly. The sample dataset is validated against this rule (Section 6).
 
@@ -222,7 +224,10 @@ Administrative records group the **Volunteer Directory** (areas covered, leaders
 - **Restore Last Safety Backup** rolls back to the newest safety backup.
 - Because a restore is itself destructive, the sequence is: safety backup → staff confirmation → apply → save → log.
 
-### 4.10 Settings
+### 4.10 AWANA clubs
+**AWANA Clubs** is a second ministry inside the same application, for a club program rather than the outreach roster. Clubbers are stored in their own `awana` collection, so member points, visits, and care notes never change. The view has four parts: a summary strip (clubbers, sections passed, awards ready, last club night), a clubber list grouped by club (Cubbies, Sparks, T&T, Journey) with guardian and grade details, a **Club Night Attendance** card where staff pick a night and a club, tick who came, and save (one saved night per date and club, shown in a recent-nights list), and a **Handbook Progress** card where each passed section records the book, section, date, and the leader who signed it off. A section with an award shows a *ready* badge and a **Mark Award Given** button, which is the list to take to the award table. Removing a clubber asks for confirmation and also clears that clubber's attendance and progress.
+
+### 4.11 Settings
 **Settings & Restore Controls** allows staff to set the organization name, hub name, and dashboard subtitle, and to restore previously hidden tasks and items. This is the mechanism that lets one codebase present as a different organization — including as a neutral demonstration environment.
 
 ---

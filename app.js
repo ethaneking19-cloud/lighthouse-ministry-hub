@@ -23,6 +23,17 @@ const DEFAULT_RESIDENCE_TAGS = [
   "Own Home",
   "Other",
 ];
+// ---- AWANA club ministry ----
+// Clubbers, club-night attendance, and handbook progress live in their own
+// `state.awana` branch so the outreach member records are never touched.
+const AWANA_CLUBS = ["Cubbies", "Sparks", "T&T", "Journey"];
+const AWANA_BOOKS = {
+  Cubbies: ["Bear Hugs A", "Bear Hugs B"],
+  Sparks: ["Skipper", "Ranger", "Hiker"],
+  "T&T": ["Start Zone", "Book 1", "Book 2", "Book 3", "Book 4"],
+  Journey: ["Journey Book"],
+};
+
 const DEFAULT_SETTINGS = {
   organizationName: "Community Outreach Program", // neutral default for independent demos
   hubName: "Lighthouse Ministry Hub",
@@ -253,6 +264,7 @@ if (!state.donors) state.donors = [];
 if (!state.documents) state.documents = [];
 if (!state.resources) state.resources = DEFAULT_RESOURCES.map((entry) => ({ ...entry }));
 if (!state.lastSafetyBackupAt) state.lastSafetyBackupAt = "";
+if (!state.awana) state.awana = createEmptyAwana();
 state.settings = { ...DEFAULT_SETTINGS, ...(state.settings || {}) };
 ensureStarterStaffAccount();
 let didLegacyTodoMigration = false;
@@ -352,6 +364,7 @@ const APP_ROUTES = [
   "rewards",
   "calendar",
   "resources",
+  "awana",
   "reports",
   "admin",
 ];
@@ -364,6 +377,7 @@ const APP_ROUTE_TITLES = {
   rewards: "Points & Rewards",
   calendar: "Calendar & Tasks",
   resources: "Community Resources",
+  awana: "AWANA Clubs",
   reports: "Reports",
   admin: "Admin",
 };
@@ -377,6 +391,7 @@ const APP_NAV_ROUTES = {
   rewards: "rewards",
   calendar: "calendar",
   resources: "resources",
+  awana: "awana",
   reports: "reports",
   admin: "admin",
 };
@@ -516,6 +531,22 @@ const elements = {
   resourceSearch: document.querySelector("#resource-search"),
   resourceForm: document.querySelector("#resource-form"),
   resourceList: document.querySelector("#resource-list"),
+  awanaStats: document.querySelector("#awana-stats"),
+  awanaRoster: document.querySelector("#awana-roster"),
+  awanaClubberCount: document.querySelector("#awana-clubber-count"),
+  awanaClubberForm: document.querySelector("#awana-clubber-form"),
+  awanaClubInput: document.querySelector("#awana-club-input"),
+  awanaSessionDate: document.querySelector("#awana-session-date"),
+  awanaSessionClub: document.querySelector("#awana-session-club"),
+  awanaAttendanceList: document.querySelector("#awana-attendance-list"),
+  awanaSaveAttendance: document.querySelector("#awana-save-attendance"),
+  awanaAttendanceStatus: document.querySelector("#awana-attendance-status"),
+  awanaSessionHistory: document.querySelector("#awana-session-history"),
+  awanaProgressForm: document.querySelector("#awana-progress-form"),
+  awanaProgressClubber: document.querySelector("#awana-progress-clubber"),
+  awanaProgressBook: document.querySelector("#awana-progress-book"),
+  awanaProgressDate: document.querySelector("#awana-progress-date"),
+  awanaProgressList: document.querySelector("#awana-progress-list"),
   resourceCount: document.querySelector("#resource-count"),
   staffTaskDue: document.querySelector("#staff-task-due"),
   reportRange: document.querySelector("#report-range"),
@@ -1036,6 +1067,7 @@ function renderLogControls() {
 }
 
 function applyImportedState(importedState) {
+  state.awana = normalizeAwana(importedState.awana);
   state.people = importedState.people || [];
   state.items = importedState.items || defaultItems.map((item) => ({ ...item }));
   state.customItems = importedState.customItems || [];
@@ -1758,6 +1790,454 @@ function adjustPoints(personId, delta, type, note) {
   saveState();
 }
 
+// ---- AWANA clubs: data helpers, renderers, and handlers ----
+function createEmptyAwana() {
+  return { clubbers: [], sessions: [], progress: [] };
+}
+
+function normalizeAwana(raw) {
+  const base = createEmptyAwana();
+  if (!raw || typeof raw !== "object") return base;
+  return {
+    clubbers: Array.isArray(raw.clubbers) ? raw.clubbers : [],
+    sessions: Array.isArray(raw.sessions) ? raw.sessions : [],
+    progress: Array.isArray(raw.progress) ? raw.progress : [],
+  };
+}
+
+function awanaToday() {
+  const now = new Date();
+  const month = String(now.getMonth() + 1).padStart(2, "0");
+  const day = String(now.getDate()).padStart(2, "0");
+  return `${now.getFullYear()}-${month}-${day}`;
+}
+
+function getAwanaClubber(clubberId) {
+  return (state.awana.clubbers || []).find((entry) => entry.id === clubberId) || null;
+}
+
+function getAwanaClubberName(clubberId) {
+  const clubber = getAwanaClubber(clubberId);
+  return clubber ? `${clubber.firstName} ${clubber.lastName}`.trim() : "Unknown clubber";
+}
+
+function getAwanaBooks(club) {
+  return AWANA_BOOKS[club] || AWANA_BOOKS["T&T"];
+}
+
+function formatAwanaDate(value) {
+  if (!value) return "";
+  const parsed = new Date(`${value}T00:00:00`);
+  if (Number.isNaN(parsed.getTime())) return String(value);
+  return parsed.toLocaleDateString(undefined, {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  });
+}
+
+function fillAwanaSelect(select, values, keepValue) {
+  if (!select) return;
+  const previous = keepValue === undefined ? select.value : keepValue;
+  select.innerHTML = "";
+  values.forEach((entry) => {
+    const option = document.createElement("option");
+    option.value = entry.value;
+    option.textContent = entry.label;
+    select.append(option);
+  });
+  if (previous && values.some((entry) => entry.value === previous)) {
+    select.value = previous;
+  }
+}
+
+function renderAwanaStats() {
+  if (!elements.awanaStats) return;
+  const clubbers = state.awana.clubbers || [];
+  const sessions = [...(state.awana.sessions || [])].sort((a, b) =>
+    String(b.date).localeCompare(String(a.date))
+  );
+  const latest = sessions[0];
+  const latestTotal = latest
+    ? clubbers.filter((entry) => entry.club === latest.club).length
+    : 0;
+  const awardsReady = (state.awana.progress || []).filter(
+    (entry) => entry.award && !entry.awarded
+  ).length;
+
+  const cards = [
+    { label: "Clubbers", value: String(clubbers.length) },
+    { label: "Sections passed", value: String((state.awana.progress || []).length) },
+    { label: "Awards ready", value: String(awardsReady) },
+    {
+      label: "Last club night",
+      value: latest
+        ? `${(latest.presentIds || []).length}/${latestTotal} present`
+        : "No nights saved",
+    },
+  ];
+
+  elements.awanaStats.innerHTML = cards
+    .map(
+      (card) => `
+        <div class="awana-stat">
+          <span class="awana-stat__label">${escapeHtml(card.label)}</span>
+          <strong class="awana-stat__value">${escapeHtml(card.value)}</strong>
+        </div>`
+    )
+    .join("");
+}
+
+function renderAwanaRoster() {
+  if (!elements.awanaRoster) return;
+  const clubbers = state.awana.clubbers || [];
+  if (elements.awanaClubberCount) {
+    elements.awanaClubberCount.textContent = `${clubbers.length} ${
+      clubbers.length === 1 ? "clubber" : "clubbers"
+    } on the list`;
+  }
+
+  if (clubbers.length === 0) {
+    elements.awanaRoster.innerHTML =
+      "<p class='hint'>No clubbers yet. Add the first one with the form above.</p>";
+    return;
+  }
+
+  elements.awanaRoster.innerHTML = "";
+  AWANA_CLUBS.forEach((club) => {
+    const group = clubbers
+      .filter((entry) => entry.club === club)
+      .sort((a, b) =>
+        `${a.firstName} ${a.lastName}`.localeCompare(`${b.firstName} ${b.lastName}`)
+      );
+    if (group.length === 0) return;
+
+    const section = document.createElement("div");
+    section.className = "awana-club-group";
+
+    const heading = document.createElement("h3");
+    heading.textContent = `${club} (${group.length})`;
+    section.append(heading);
+
+    group.forEach((clubber) => {
+      const row = document.createElement("div");
+      row.className = "awana-clubber";
+
+      const info = document.createElement("div");
+      const details = [
+        clubber.grade || "Grade not set",
+        clubber.guardianName
+          ? `Guardian: ${clubber.guardianName}${
+              clubber.guardianPhone ? ` ${formatPhone(clubber.guardianPhone)}` : ""
+            }`
+          : "No guardian on file",
+      ];
+      if (clubber.notes) details.push(clubber.notes);
+      info.innerHTML = `
+        <div class="person__name">${escapeHtml(clubber.firstName)} ${escapeHtml(clubber.lastName)}</div>
+        <div class="person__meta">${escapeHtml(details.join(" | "))}</div>`;
+
+      const removeButton = document.createElement("button");
+      removeButton.type = "button";
+      removeButton.className = "btn small danger";
+      removeButton.textContent = "Remove";
+      removeButton.addEventListener("click", () => {
+        askConfirm({
+          title: "Remove Clubber",
+          message:
+            "This deletes the clubber, their attendance history, and their handbook progress.",
+          details: `${clubber.firstName} ${clubber.lastName}`,
+          confirmLabel: "Remove Clubber",
+          onConfirm: () => {
+            state.awana.clubbers = state.awana.clubbers.filter(
+              (entry) => entry.id !== clubber.id
+            );
+            state.awana.progress = (state.awana.progress || []).filter(
+              (entry) => entry.clubberId !== clubber.id
+            );
+            state.awana.sessions = (state.awana.sessions || []).map((session) => ({
+              ...session,
+              presentIds: (session.presentIds || []).filter((id) => id !== clubber.id),
+            }));
+            logAdminAction(
+              "Clubber Removed",
+              `Removed clubber ${clubber.firstName} ${clubber.lastName}`
+            );
+            saveState();
+            renderAwana();
+          },
+        });
+      });
+
+      row.append(info, removeButton);
+      section.append(row);
+    });
+
+    elements.awanaRoster.append(section);
+  });
+}
+
+function renderAwanaAttendance() {
+  if (!elements.awanaAttendanceList) return;
+  const clubbers = state.awana.clubbers || [];
+
+  if (elements.awanaSessionDate && !elements.awanaSessionDate.value) {
+    elements.awanaSessionDate.value = awanaToday();
+  }
+  const date = (elements.awanaSessionDate && elements.awanaSessionDate.value) || awanaToday();
+  const club = (elements.awanaSessionClub && elements.awanaSessionClub.value) || AWANA_CLUBS[0];
+
+  const session = (state.awana.sessions || []).find(
+    (entry) => entry.date === date && entry.club === club
+  );
+  const present = new Set(session ? session.presentIds || [] : []);
+  const inClub = clubbers
+    .filter((entry) => entry.club === club)
+    .sort((a, b) =>
+      `${a.firstName} ${a.lastName}`.localeCompare(`${b.firstName} ${b.lastName}`)
+    );
+
+  elements.awanaAttendanceList.innerHTML = "";
+  if (inClub.length === 0) {
+    elements.awanaAttendanceList.innerHTML = `<p class='hint'>No ${escapeHtml(
+      club
+    )} clubbers yet. Add one on the list above.</p>`;
+  } else {
+    inClub.forEach((clubber) => {
+      const label = document.createElement("label");
+      const checkbox = document.createElement("input");
+      checkbox.type = "checkbox";
+      checkbox.value = clubber.id;
+      checkbox.checked = present.has(clubber.id);
+      const text = document.createElement("span");
+      text.textContent = `${clubber.firstName} ${clubber.lastName}`;
+      label.append(checkbox, text);
+      elements.awanaAttendanceList.append(label);
+    });
+  }
+
+  if (!elements.awanaSessionHistory) return;
+  const recent = [...(state.awana.sessions || [])]
+    .sort((a, b) => String(b.date).localeCompare(String(a.date)))
+    .slice(0, 6);
+  if (recent.length === 0) {
+    elements.awanaSessionHistory.innerHTML =
+      "<p class='hint'>No club nights saved yet.</p>";
+    return;
+  }
+  elements.awanaSessionHistory.innerHTML = recent
+    .map((entry) => {
+      const total = clubbers.filter((clubber) => clubber.club === entry.club).length;
+      const count = (entry.presentIds || []).length;
+      return `<div class="awana-history__row"><strong>${escapeHtml(
+        formatAwanaDate(entry.date)
+      )}</strong> ${escapeHtml(entry.club)} &middot; ${count} of ${total} present</div>`;
+    })
+    .join("");
+}
+
+function renderAwanaProgress() {
+  if (!elements.awanaProgressList) return;
+  const clubbers = state.awana.clubbers || [];
+
+  fillAwanaSelect(
+    elements.awanaProgressClubber,
+    clubbers.map((clubber) => ({
+      value: clubber.id,
+      label: `${clubber.firstName} ${clubber.lastName} (${clubber.club})`,
+    }))
+  );
+  const selected = elements.awanaProgressClubber
+    ? getAwanaClubber(elements.awanaProgressClubber.value)
+    : null;
+  fillAwanaSelect(
+    elements.awanaProgressBook,
+    getAwanaBooks(selected ? selected.club : AWANA_CLUBS[0]).map((book) => ({
+      value: book,
+      label: book,
+    }))
+  );
+  if (elements.awanaProgressDate && !elements.awanaProgressDate.value) {
+    elements.awanaProgressDate.value = awanaToday();
+  }
+
+  const entries = [...(state.awana.progress || [])].sort((a, b) =>
+    String(b.datePassed).localeCompare(String(a.datePassed))
+  );
+  if (entries.length === 0) {
+    elements.awanaProgressList.innerHTML =
+      "<p class='hint'>No sections recorded yet.</p>";
+    return;
+  }
+
+  elements.awanaProgressList.innerHTML = "";
+  entries.forEach((entry) => {
+    const row = document.createElement("div");
+    row.className = "awana-progress__row";
+
+    const info = document.createElement("div");
+    const meta = [
+      formatAwanaDate(entry.datePassed),
+      entry.leader ? `Leader: ${entry.leader}` : "",
+    ].filter(Boolean);
+    info.innerHTML = `
+      <div class="person__name">${escapeHtml(
+        getAwanaClubberName(entry.clubberId)
+      )}</div>
+      <div class="person__meta">${escapeHtml(
+        `${entry.book || "Book"} ${entry.section || ""}`.trim()
+      )} | ${escapeHtml(meta.join(" | "))}</div>`;
+
+    const tail = document.createElement("div");
+    tail.className = "awana-progress__tail";
+    if (entry.award) {
+      const badge = document.createElement("span");
+      badge.className = "awana-badge";
+      badge.textContent = entry.awarded ? `${entry.award} given` : `${entry.award} ready`;
+      tail.append(badge);
+    }
+    if (entry.award && !entry.awarded) {
+      const givenButton = document.createElement("button");
+      givenButton.type = "button";
+      givenButton.className = "btn small secondary";
+      givenButton.textContent = "Mark Award Given";
+      givenButton.addEventListener("click", () => {
+        entry.awarded = true;
+        entry.awardedAt = new Date().toISOString();
+        saveState();
+        renderAwana();
+      });
+      tail.append(givenButton);
+    }
+
+    row.append(info, tail);
+    elements.awanaProgressList.append(row);
+  });
+}
+
+function renderAwana() {
+  if (!elements.awanaStats) return;
+  fillAwanaSelect(
+    elements.awanaClubInput,
+    AWANA_CLUBS.map((club) => ({ value: club, label: club }))
+  );
+  fillAwanaSelect(
+    elements.awanaSessionClub,
+    AWANA_CLUBS.map((club) => ({ value: club, label: club }))
+  );
+  renderAwanaStats();
+  renderAwanaRoster();
+  renderAwanaAttendance();
+  renderAwanaProgress();
+}
+
+if (elements.awanaClubberForm) {
+  elements.awanaClubberForm.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const formData = new FormData(elements.awanaClubberForm);
+    const firstName = String(formData.get("firstName") || "").trim();
+    const lastName = String(formData.get("lastName") || "").trim();
+    if (!firstName || !lastName) return;
+    const club = String(formData.get("club") || AWANA_CLUBS[0]);
+    state.awana.clubbers.push({
+      id: crypto.randomUUID(),
+      firstName,
+      lastName,
+      club,
+      grade: String(formData.get("grade") || "").trim(),
+      guardianName: String(formData.get("guardianName") || "").trim(),
+      guardianPhone: String(formData.get("guardianPhone") || "").trim(),
+      notes: String(formData.get("notes") || "").trim(),
+      addedAt: new Date().toISOString(),
+    });
+    elements.awanaClubberForm.reset();
+    logAdminAction("Clubber Added", `Added ${firstName} ${lastName} to ${club}`);
+    saveState();
+    renderAwana();
+  });
+}
+
+if (elements.awanaSessionDate) {
+  elements.awanaSessionDate.addEventListener("change", () => {
+    if (elements.awanaAttendanceStatus) elements.awanaAttendanceStatus.textContent = "";
+    renderAwanaAttendance();
+  });
+}
+
+if (elements.awanaSessionClub) {
+  elements.awanaSessionClub.addEventListener("change", () => {
+    if (elements.awanaAttendanceStatus) elements.awanaAttendanceStatus.textContent = "";
+    renderAwanaAttendance();
+  });
+}
+
+if (elements.awanaSaveAttendance) {
+  elements.awanaSaveAttendance.addEventListener("click", () => {
+    const date = elements.awanaSessionDate.value || awanaToday();
+    const club = elements.awanaSessionClub.value || AWANA_CLUBS[0];
+    const presentIds = [...elements.awanaAttendanceList.querySelectorAll("input[type=checkbox]")]
+      .filter((box) => box.checked)
+      .map((box) => box.value);
+
+    const existing = (state.awana.sessions || []).find(
+      (entry) => entry.date === date && entry.club === club
+    );
+    if (existing) {
+      existing.presentIds = presentIds;
+      existing.savedAt = new Date().toISOString();
+    } else {
+      state.awana.sessions.push({
+        id: crypto.randomUUID(),
+        date,
+        club,
+        presentIds,
+        savedAt: new Date().toISOString(),
+      });
+    }
+    logAdminAction("Attendance Saved", `${club} on ${date}: ${presentIds.length} present`);
+    saveState();
+    if (elements.awanaAttendanceStatus) {
+      elements.awanaAttendanceStatus.textContent = `Saved ${presentIds.length} present for ${club} on ${formatAwanaDate(date)}.`;
+    }
+    renderAwana();
+  });
+}
+
+if (elements.awanaProgressClubber) {
+  elements.awanaProgressClubber.addEventListener("change", () => {
+    renderAwanaProgress();
+  });
+}
+
+if (elements.awanaProgressForm) {
+  elements.awanaProgressForm.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const formData = new FormData(elements.awanaProgressForm);
+    const clubberId = String(formData.get("clubberId") || "");
+    const section = String(formData.get("section") || "").trim();
+    if (!clubberId || !section) return;
+    state.awana.progress.push({
+      id: crypto.randomUUID(),
+      clubberId,
+      book: String(formData.get("book") || ""),
+      section,
+      datePassed: String(formData.get("datePassed") || "") || awanaToday(),
+      leader: String(formData.get("leader") || "").trim(),
+      award: String(formData.get("award") || "").trim(),
+      awarded: false,
+      recordedAt: new Date().toISOString(),
+    });
+    elements.awanaProgressForm.reset();
+    if (elements.awanaProgressDate) elements.awanaProgressDate.value = awanaToday();
+    logAdminAction(
+      "Handbook Section",
+      `${getAwanaClubberName(clubberId)} passed ${section}`
+    );
+    saveState();
+    renderAwana();
+  });
+}
+
 function renderAll() {
   renderSettings();
   renderBranding();
@@ -1792,6 +2272,7 @@ function renderAll() {
   renderRewardsToast();
   updateAwardBalance();
   renderReports();
+  renderAwana();
   updateStaffVisibility();
   applyRoute();
 }
@@ -7481,6 +7962,7 @@ function loadState() {
     staffTodosGlobal: [],
     staffUsers: [],
     lastSafetyBackupAt: "",
+    awana: createEmptyAwana(),
   };
 }
 
