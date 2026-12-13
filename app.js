@@ -2529,7 +2529,9 @@ function renderAwanaPoints() {
       );
       const cells = rules
         .map(
-          (rule) => `<td><input type="checkbox" data-rule-id="${escapeHtml(
+          (rule) => `<td data-label="${escapeHtml(rule.label)}" data-points="${
+            Number(rule.points) || 0
+          } pts"><input type="checkbox" data-rule-id="${escapeHtml(
             rule.id
           )}" aria-label="${escapeHtml(rule.label)} for ${escapeHtml(name)}" ${
             savedIds.has(rule.id) ? "checked" : ""
@@ -2538,7 +2540,7 @@ function renderAwanaPoints() {
         .join("");
       return `<tr data-clubber-id="${escapeHtml(
         clubber.id
-      )}"><th scope="row">${escapeHtml(name)}</th>${cells}<td data-row-total class="awana-points__total">${
+      )}"><th scope="row">${escapeHtml(name)}</th>${cells}<td data-label="Total" data-row-total class="awana-points__total">${
         saved ? Number(saved.total) || 0 : 0
       }</td></tr>`;
     })

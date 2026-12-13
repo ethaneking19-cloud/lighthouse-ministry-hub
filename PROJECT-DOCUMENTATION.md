@@ -33,13 +33,13 @@ Lighthouse Ministry Hub is a **static single-page application** with an optional
 | Layer | Technology | Notes |
 |---|---|---|
 | Markup | `index.html` (1,346 lines) | One page holds every view; a hash router shows one view at a time |
-| Styling | `styles.css` (3,816 lines) | Custom design system; no CSS framework |
-| Application logic | `app.js` (8,745 lines) | Plain JavaScript, no build step, no bundler |
+| Styling | `styles.css` (3,882 lines) | Custom design system; no CSS framework |
+| Application logic | `app.js` (8,747 lines) | Plain JavaScript, no build step, no bundler |
 | Spreadsheet export | `xlsx.full.min.js` (vendored SheetJS) | Client-side `.xlsx` generation |
 | DOCX extraction | `mammoth.browser.min.js` (vendored) | Reads uploaded Word documents |
 | Authentication and shared state | Supabase Auth + Postgres | Loaded from CDN, with a local config stub |
 
-Total shipped application source is roughly 13,907 lines across the three primary files.
+Total shipped application source is roughly 13,975 lines across the three primary files.
 
 There is **no build step**. The repository is published as static files, which keeps deployment simple and makes the project inspectable by an instructor or a future maintainer without a toolchain.
 

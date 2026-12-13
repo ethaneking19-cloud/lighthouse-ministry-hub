@@ -3808,9 +3808,75 @@ textarea[aria-invalid="true"],
   flex: 0 0 120px;
 }
 
-@media (max-width: 640px) {
-  .awana-prize {
-    align-items: flex-start;
-    flex-direction: column;
+.awana-prize .btn {
+  flex: none;
+  width: auto;
+}
+
+/* Below this width the seven-column table cannot fit. Each clubber becomes a
+   card of labelled ticks, so no column is cut off and nothing is hidden behind
+   a sideways scroll. */
+@media (max-width: 860px) {
+  .awana-table-scroll {
+    overflow-x: visible;
+  }
+
+  .awana-points-table,
+  .awana-points-table tbody,
+  .awana-points-table tr,
+  .awana-points-table th,
+  .awana-points-table td {
+    display: block;
+    width: auto;
+  }
+
+  .awana-points-table thead {
+    display: none;
+  }
+
+  .awana-points-table tr {
+    margin-bottom: 10px;
+    padding: 10px 14px;
+    border: 1px solid rgba(31, 61, 43, 0.12);
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.55);
+  }
+
+  .awana-points-table tbody th {
+    padding: 0 0 8px;
+    border-bottom: 1px dashed rgba(31, 61, 43, 0.14);
+    font-size: 1rem;
+  }
+
+  .awana-points-table td {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 6px 0;
+    border-bottom: none;
+    text-align: left;
+    white-space: normal;
+  }
+
+  .awana-points-table td::before {
+    content: attr(data-label) " \000B7  " attr(data-points);
+    color: #3d4b41;
+    font-size: 0.88rem;
+  }
+
+  .awana-points-table td[data-label="Total"] {
+    margin-top: 4px;
+    padding-top: 10px;
+    border-top: 1px dashed rgba(31, 61, 43, 0.14);
+  }
+
+  .awana-points-table td[data-label="Total"]::before {
+    content: "Total";
+    font-weight: 600;
+  }
+
+  .awana-points-table input[type="checkbox"] {
+    margin-left: auto;
   }
 }
