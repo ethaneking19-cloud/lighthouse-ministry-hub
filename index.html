@@ -856,6 +856,32 @@
           <div id="items-table" class="table"></div>
         </section>
 
+        <section id="awana-rules-card" class="card span-2" data-page="admin">
+          <div class="card__header">
+            <h2>AWANA Point Rules</h2>
+          </div>
+          <p class="hint">
+            These rules are the points a leader can tick on a club night. Change a value, add a
+            rule, or remove a rule, then press Save Rules.
+          </p>
+          <div id="awana-rules-list" class="awana-rules"></div>
+          <form id="awana-rule-add-form" class="form awana-form">
+            <label>
+              New Rule Name
+              <input type="text" name="label" placeholder="Wore a name tag" required />
+            </label>
+            <label>
+              Points
+              <input type="number" name="points" min="0" value="5" required />
+            </label>
+            <button type="submit" class="btn secondary">Add Rule</button>
+          </form>
+          <div class="header-actions">
+            <button id="awana-save-rules" type="button" class="btn primary">Save Rules</button>
+          </div>
+          <p id="awana-rules-status" class="hint" role="status" aria-live="polite"></p>
+        </section>
+
         <section id="corrections-card" class="card card--admin span-2" data-page="admin">
           <div class="card__header">
             <h2>Corrections</h2>
@@ -1094,6 +1120,28 @@
           <div id="awana-session-history" class="awana-history"></div>
         </section>
 
+        <section id="awana-points-card" class="card span-2" data-page="awana">
+          <h2>Club Night Points</h2>
+          <p class="hint">
+            Tick the points each clubber earns on this night, then press Save Points. A saved night
+            keeps the ticks you see here.
+          </p>
+          <div class="awana-controls">
+            <label>
+              Night
+              <input id="awana-points-date" type="date" />
+            </label>
+            <label>
+              Club
+              <select id="awana-points-club"></select>
+            </label>
+          </div>
+          <div id="awana-points-list" class="awana-points"></div>
+          <p id="awana-points-total" class="hint" aria-live="polite"></p>
+          <button id="awana-save-points" type="button" class="btn primary">Save Points</button>
+          <p id="awana-points-status" class="hint" role="status" aria-live="polite"></p>
+        </section>
+
         <section id="awana-progress-card" class="card span-2" data-page="awana">
           <h2>Handbook Progress</h2>
           <p class="hint">Record each section a clubber passes. The award column shows what to hand out.</p>
@@ -1125,6 +1173,50 @@
             <button type="submit" class="btn primary">Record Section</button>
           </form>
           <div id="awana-progress-list" class="awana-progress"></div>
+        </section>
+
+        <section id="awana-store-card" class="card span-2" data-page="awana">
+          <h2>AWANA Store Night</h2>
+          <p class="hint">
+            Clubbers spend points on prizes at store night. Each spend is taken off the clubber's
+            balance and kept in the history below.
+          </p>
+          <p id="awana-year-label" class="hint"></p>
+          <div class="awana-controls">
+            <label>
+              Clubber
+              <select id="awana-store-clubber"></select>
+            </label>
+            <label>
+              Prize
+              <select id="awana-store-prize"></select>
+            </label>
+            <button id="awana-store-spend" type="button" class="btn primary">Spend Points</button>
+          </div>
+          <p id="awana-store-status" class="hint" role="status" aria-live="polite"></p>
+          <h3>Prizes and Point Prices</h3>
+          <form id="awana-prize-form" class="form awana-form">
+            <label>
+              Prize Name
+              <input id="awana-prize-name" type="text" name="name" required />
+            </label>
+            <label>
+              Points
+              <input id="awana-prize-cost" type="number" name="cost" min="0" value="10" required />
+            </label>
+            <button type="submit" class="btn secondary">Add Prize</button>
+          </form>
+          <div id="awana-prize-list" class="awana-prize-list"></div>
+          <h3>Recent Spending</h3>
+          <div id="awana-spend-history" class="awana-history"></div>
+          <div class="header-actions">
+            <button id="awana-print-sheet" type="button" class="btn secondary">
+              Print Store Sheet
+            </button>
+            <button id="awana-new-year" type="button" class="btn secondary">
+              Start a New Club Year
+            </button>
+          </div>
         </section>
 
         <section id="reports-card" class="card span-2" data-page="reports">

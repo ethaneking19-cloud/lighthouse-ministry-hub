@@ -17,7 +17,7 @@ The app is a static single-page application presented as a staff operations cons
 | `#/rewards` | Points & Rewards | Award points, redeem items with a running cart, recent point activity |
 | `#/calendar` | Calendar & Tasks | Month grid / Today / Next 30 days, event composer with checklists, shared staff reminders |
 | `#/resources` | Community Resources | Referral directory grouped by category, with search and a category count |
-| `#/awana` | AWANA Clubs | Clubber roster by club, club-night attendance, handbook progress, and awards to hand out |
+| `#/awana` | AWANA Clubs | Clubber roster by club, club-night attendance, handbook progress, awards to hand out, club-night points, and store night |
 | `#/reports` | Reports | Range and focus reporting, printable reports, spreadsheet export |
 | `#/admin` | Admin | Logs and backups, security, volunteers, documents, donors, items, corrections, settings |
 
@@ -35,6 +35,7 @@ The layout is responsive from 1440 px down to 320 px. The sidebar is fixed on wi
 - Coordinate staff events, checklists, reminders, volunteers, documents, and donors.
 - Maintain community-resource records grouped by category.
 - Run a second ministry beside the outreach roster: AWANA clubbers grouped by club, saved club-night attendance, and handbook sections with the leader who signed them off, plus a list of awards to hand out. Clubber records are stored apart from member records.
+- Score an AWANA club night from editable point rules, show each clubber's balance, and run store night: prizes with point prices, a spending record, a new club year that starts every balance at zero, and a printable store sheet.
 - Produce range-based reports, printable reports, spreadsheet exports, and JSON backups.
 - Use validation, correction controls, administrative logs, and restore tools.
 

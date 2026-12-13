@@ -32,14 +32,14 @@ Lighthouse Ministry Hub is a **static single-page application** with an optional
 
 | Layer | Technology | Notes |
 |---|---|---|
-| Markup | `index.html` (1,254 lines) | One page holds every view; a hash router shows one view at a time |
-| Styling | `styles.css` (3,723 lines) | Custom design system; no CSS framework |
-| Application logic | `app.js` (8,037 lines) | Plain JavaScript, no build step, no bundler |
+| Markup | `index.html` (1,346 lines) | One page holds every view; a hash router shows one view at a time |
+| Styling | `styles.css` (3,816 lines) | Custom design system; no CSS framework |
+| Application logic | `app.js` (8,745 lines) | Plain JavaScript, no build step, no bundler |
 | Spreadsheet export | `xlsx.full.min.js` (vendored SheetJS) | Client-side `.xlsx` generation |
 | DOCX extraction | `mammoth.browser.min.js` (vendored) | Reads uploaded Word documents |
 | Authentication and shared state | Supabase Auth + Postgres | Loaded from CDN, with a local config stub |
 
-Total shipped application source is roughly 13,014 lines across the three primary files.
+Total shipped application source is roughly 13,907 lines across the three primary files.
 
 There is **no build step**. The repository is published as static files, which keeps deployment simple and makes the project inspectable by an instructor or a future maintainer without a toolchain.
 
@@ -56,7 +56,7 @@ The application is no longer one long scrolling page. A small hash router (`APP_
 | `#/rewards` | Points & Rewards | Award points, redemption cart, recent point activity |
 | `#/calendar` | Calendar & Tasks | Month grid, today view, next 30 days, event composer with checklists, shared staff reminders |
 | `#/resources` | Community Resources | Category groups with counts, search, printable handouts |
-| `#/awana` | AWANA Clubs | Club roster by club, club-night attendance, handbook progress, and awards to hand out |
+| `#/awana` | AWANA Clubs | Club roster by club, club-night attendance, handbook progress, awards to hand out, club-night points, and store night |
 | `#/reports` | Reports | Range and focus reporting, printable reports, spreadsheet exports |
 | `#/admin` | Admin | Logs and backups, security, volunteers, documents, donors, items, corrections, settings |
 
@@ -174,7 +174,7 @@ The `state` object contains the following collections.
 | `staffTodosGlobal` | Shared staff to-do list | `title`, `done`, `ownerId`, `actor` |
 | `settings` | Organization name, hub name, dashboard subtitle | `organizationName`, `hubName`, `subtitle` |
 | `staffUsers` | Local-mode staff accounts only | `displayName`, `username`, `password` |
-| `awana` | AWANA club ministry, kept apart from member records | `clubbers` (`firstName`, `lastName`, `club`, `grade`, `guardianName`, `guardianPhone`, `notes`), `sessions` (`date`, `club`, `presentIds`), `progress` (`clubberId`, `book`, `section`, `datePassed`, `leader`, `award`, `awarded`) |
+| `awana` | AWANA club ministry, kept apart from member records | `clubbers` (`firstName`, `lastName`, `club`, `grade`, `guardianName`, `guardianPhone`, `notes`), `sessions` (`date`, `club`, `presentIds`), `progress` (`clubberId`, `book`, `section`, `datePassed`, `leader`, `award`, `awarded`), `rules` (`id`, `label`, `points`), `pointLog` (`clubberId`, `date`, `club`, `items[]`, `total`), `prizes` (`id`, `name`, `cost`), `spends` (`clubberId`, `prizeName`, `cost`, `date`), `yearStart`, `yearCutoff`, `yearLabel` |
 
 **Ledger integrity rule.** `people[].points` is not an independent counter. Every change to a member's balance writes an `activity` entry that records the value *before* and *after* the change. This makes balances auditable and lets the undo feature restore a previous value exactly. The sample dataset is validated against this rule (Section 6).
 
@@ -226,6 +226,10 @@ Administrative records group the **Volunteer Directory** (areas covered, leaders
 
 ### 4.10 AWANA clubs
 **AWANA Clubs** is a second ministry inside the same application, for a club program rather than the outreach roster. Clubbers are stored in their own `awana` collection, so member points, visits, and care notes never change. The view has four parts: a summary strip (clubbers, sections passed, awards ready, last club night), a clubber list grouped by club with guardian and grade details, a **Club Night Attendance** card where staff pick a night and a club, tick who came, and save (one saved night per date and club, shown in a recent-nights list), and a **Handbook Progress** card where each passed section records the book, section, date, and the leader who signed it off. A section with an award shows a *ready* badge and a **Mark Award Given** button, which is the list to take to the award table. Removing a clubber asks for confirmation and also clears that clubber's attendance and progress.
+
+A **Club Night Points** card scores the night. Staff pick the night and the club, then tick a box for each point a clubber earned: attendance, Bible, uniform, verse, handbook section, and bringing a friend by default. The total per clubber and the total for the night update as boxes are ticked, and the ticks stay as the box shows them on that date. One saved score exists per clubber and night, so re-opening a night shows its saved ticks, and pressing Save Points again replaces them. The point rules live in an **AWANA Point Rules** card on the Admin view, where staff can rename a rule, change its value, add a rule, or remove one; a saved night keeps the points it was given.
+
+An **AWANA Store Night** card turns the points into prizes. A clubber select shows each balance next to the name, a prize select lists every prize with its price, and **Spend Points** refuses a purchase when the balance is too low and states the shortfall. Each purchase goes into a recent-spending list, and the prize list itself is editable (add a prize, set its price, remove a prize). **Start a New Club Year** sets every balance back to zero from today: points already earned stay on file but stop counting, so a clubber's history is never deleted. **Print Store Sheet** prints one page of club, clubber, points earned, points spent, and balance. Clubber rows on the roster show the balance for the current club year. Removing a clubber also removes that clubber's point scores and spending.
 
 Clubs and handbooks follow the current AWANA names. The six clubs are Puggles, Cubbies, Sparks, T&T, Trek, and Journey. Each club lists an entrance booklet first, then its numbered handbooks: Apple Acres, AppleSeed, and HoneyComb for Cubbies; Flight 3:16, HangGlider, WingRunner, SkyStormer, and Frequent Flyer for Sparks; Start Zone and the four *Mission* books for T&T; Trek Check, His Story, His Love, and His People for Trek; Faith Foundation, Disciples, Advocates, Witnesses, and Identity for Journey. Handbook records saved under the first set of book names are renamed to the current names when the state loads, so no progress is lost.
 

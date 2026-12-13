@@ -3721,3 +3721,96 @@ textarea[aria-invalid="true"],
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* ---- AWANA points and store night ---- */
+.awana-table-scroll {
+  overflow-x: auto;
+  margin: 14px 0;
+}
+
+.awana-points-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.awana-points-table th,
+.awana-points-table td {
+  padding: 8px 10px;
+  border-bottom: 1px solid rgba(31, 61, 43, 0.12);
+  text-align: center;
+  white-space: nowrap;
+}
+
+.awana-points-table th:first-child,
+.awana-points-table td:first-child {
+  text-align: left;
+  white-space: normal;
+}
+
+.awana-points-table thead th {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #3d4b41;
+}
+
+.awana-points-table thead th span {
+  display: block;
+  font-weight: 400;
+  font-size: 0.72rem;
+  color: #5c6b60;
+}
+
+.awana-points-table input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--green, #1f6b45);
+}
+
+.awana-points__total {
+  font-weight: 600;
+}
+
+.awana-prize-list,
+.awana-rules {
+  display: grid;
+  gap: 8px;
+  margin: 10px 0 18px;
+}
+
+.awana-prize {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 12px;
+  border: 1px solid rgba(31, 61, 43, 0.1);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.55);
+}
+
+.awana-rule {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 1px solid rgba(31, 61, 43, 0.1);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.55);
+}
+
+.awana-rule label {
+  flex: 1 1 200px;
+}
+
+.awana-rule label.awana-rule__points {
+  flex: 0 0 120px;
+}
+
+@media (max-width: 640px) {
+  .awana-prize {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
