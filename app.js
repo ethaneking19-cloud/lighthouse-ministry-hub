@@ -26,12 +26,49 @@ const DEFAULT_RESIDENCE_TAGS = [
 // ---- AWANA club ministry ----
 // Clubbers, club-night attendance, and handbook progress live in their own
 // `state.awana` branch so the outreach member records are never touched.
-const AWANA_CLUBS = ["Cubbies", "Sparks", "T&T", "Journey"];
+// Clubs and handbooks use the current AWANA names. Every club starts with an
+// entrance booklet, then its numbered handbooks.
+const AWANA_CLUBS = ["Puggles", "Cubbies", "Sparks", "T&T", "Trek", "Journey"];
 const AWANA_BOOKS = {
-  Cubbies: ["Bear Hugs A", "Bear Hugs B"],
-  Sparks: ["Skipper", "Ranger", "Hiker"],
-  "T&T": ["Start Zone", "Book 1", "Book 2", "Book 3", "Book 4"],
-  Journey: ["Journey Book"],
+  Puggles: ["Puggles Activity Book"],
+  Cubbies: ["Apple Acres (entrance)", "AppleSeed", "HoneyComb"],
+  Sparks: [
+    "Flight 3:16 (entrance)",
+    "HangGlider",
+    "WingRunner",
+    "SkyStormer",
+    "Frequent Flyer",
+  ],
+  "T&T": [
+    "Start Zone (entrance)",
+    "Discovery of Grace",
+    "Grace in Action",
+    "Evidence of Grace",
+    "Agents of Grace",
+  ],
+  Trek: ["Trek Check (entrance)", "His Story", "His Love", "His People"],
+  Journey: [
+    "Faith Foundation (entrance)",
+    "Disciples",
+    "Advocates",
+    "Witnesses",
+    "Identity",
+  ],
+};
+
+// Book names used by the first version of this page. Saved handbook records
+// keep working because the old names are renamed on load instead of dropped.
+const AWANA_LEGACY_BOOKS = {
+  "Bear Hugs A": "AppleSeed",
+  "Bear Hugs B": "HoneyComb",
+  Skipper: "HangGlider",
+  Ranger: "WingRunner",
+  Hiker: "SkyStormer",
+  "Book 1": "Discovery of Grace",
+  "Book 2": "Grace in Action",
+  "Book 3": "Evidence of Grace",
+  "Book 4": "Agents of Grace",
+  "Journey Book": "Faith Foundation (entrance)",
 };
 
 const DEFAULT_SETTINGS = {
@@ -264,7 +301,7 @@ if (!state.donors) state.donors = [];
 if (!state.documents) state.documents = [];
 if (!state.resources) state.resources = DEFAULT_RESOURCES.map((entry) => ({ ...entry }));
 if (!state.lastSafetyBackupAt) state.lastSafetyBackupAt = "";
-if (!state.awana) state.awana = createEmptyAwana();
+state.awana = normalizeAwana(state.awana);
 state.settings = { ...DEFAULT_SETTINGS, ...(state.settings || {}) };
 ensureStarterStaffAccount();
 let didLegacyTodoMigration = false;
@@ -1798,10 +1835,14 @@ function createEmptyAwana() {
 function normalizeAwana(raw) {
   const base = createEmptyAwana();
   if (!raw || typeof raw !== "object") return base;
+  const progress = (Array.isArray(raw.progress) ? raw.progress : []).map((entry) => {
+    const currentBook = entry && AWANA_LEGACY_BOOKS[entry.book];
+    return currentBook ? { ...entry, book: currentBook } : entry;
+  });
   return {
     clubbers: Array.isArray(raw.clubbers) ? raw.clubbers : [],
     sessions: Array.isArray(raw.sessions) ? raw.sessions : [],
-    progress: Array.isArray(raw.progress) ? raw.progress : [],
+    progress,
   };
 }
 
