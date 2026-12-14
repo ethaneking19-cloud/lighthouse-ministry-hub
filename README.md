@@ -17,9 +17,17 @@ The app is a static single-page application presented as a staff operations cons
 | `#/rewards` | Points & Rewards | Award points, redeem items with a running cart, recent point activity |
 | `#/calendar` | Calendar & Tasks | Month grid / Today / Next 30 days, event composer with checklists, shared staff reminders |
 | `#/resources` | Community Resources | Referral directory grouped by category, with search and a category count |
-| `#/awana` | AWANA Clubs | Clubber roster by club, club-night attendance, handbook progress, awards to hand out, club-night points, and store night |
+| `#/awana` | AWANA Clubs | Club-year summary and links to each AWANA page |
+| `#/awana-clubbers` | AWANA Clubbers | Roster by club with guardian and grade details |
+| `#/awana-attendance` | AWANA Attendance | Night and club, tick who came, save |
+| `#/awana-handbook` | AWANA Handbook | Sections as tap-on buttons, awards to hand out |
+| `#/awana-points` | AWANA Club Night Points | Tick points per clubber, save the night |
+| `#/awana-store` | AWANA Store Night | Prizes, spending, new club year, printable sheet |
+| `#/awana-reports` | AWANA Reports | Club-year numbers and a by-club breakdown |
+| `#/awana-guides` | AWANA Policies & Guides | Club rules, safety steps, how-to notes |
 | `#/reports` | Reports | Range and focus reporting, printable reports, spreadsheet export |
-| `#/admin` | Admin | Logs and backups, security, volunteers, documents, donors, items, corrections, settings |
+| `#/security` | Security | Sign-in mode, signed-in staff, latest access records |
+| `#/admin` | Admin | Logs and backups, volunteers, documents, donors, items, corrections, settings |
 
 Routes can carry a member id: `#/check-in/<member-id>` and `#/rewards/<member-id>` preselect that member. The dashboard's follow-up queue uses these links to jump straight from "needs a visit" to a ready check-in.
 
@@ -36,6 +44,7 @@ The layout is responsive from 1440 px down to 320 px. The sidebar is fixed on wi
 - Maintain community-resource records grouped by category.
 - Run a second ministry beside the outreach roster: AWANA clubbers grouped by club, saved club-night attendance, and handbook sections that a leader taps on and off as big buttons, plus a list of awards to hand out. Clubber records are stored apart from member records.
 - Score an AWANA club night from editable point rules, show each clubber's balance, and run store night: prizes with point prices, a spending record, a new club year that starts every balance at zero, and a printable store sheet.
+- Open the AWANA work as separate pages — overview, clubbers, attendance, handbook, points, store, reports, and policies and guides — instead of one long page, and keep a Security page in both ministry groups.
 - Produce range-based reports, printable reports, spreadsheet exports, and JSON backups.
 - Use validation, correction controls, administrative logs, and restore tools.
 

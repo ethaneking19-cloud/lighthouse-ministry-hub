@@ -32,14 +32,14 @@ Lighthouse Ministry Hub is a **static single-page application** with an optional
 
 | Layer | Technology | Notes |
 |---|---|---|
-| Markup | `index.html` (1,386 lines) | One page holds every view; a hash router shows one view at a time |
-| Styling | `styles.css` (4,034 lines) | Custom design system; no CSS framework |
-| Application logic | `app.js` (8,876 lines) | Plain JavaScript, no build step, no bundler |
+| Markup | `index.html` (1,497 lines) | One page holds every view; a hash router shows one view at a time |
+| Styling | `styles.css` (4,045 lines) | Custom design system; no CSS framework |
+| Application logic | `app.js` (9,165 lines) | Plain JavaScript, no build step, no bundler |
 | Spreadsheet export | `xlsx.full.min.js` (vendored SheetJS) | Client-side `.xlsx` generation |
 | DOCX extraction | `mammoth.browser.min.js` (vendored) | Reads uploaded Word documents |
 | Authentication and shared state | Supabase Auth + Postgres | Loaded from CDN, with a local config stub |
 
-Total shipped application source is roughly 14,296 lines across the three primary files.
+Total shipped application source is roughly 14,707 lines across the three primary files.
 
 There is **no build step**. The repository is published as static files, which keeps deployment simple and makes the project inspectable by an instructor or a future maintainer without a toolchain.
 
@@ -56,9 +56,17 @@ The application is no longer one long scrolling page. A small hash router (`APP_
 | `#/rewards` | Points & Rewards | Award points, redemption cart, recent point activity |
 | `#/calendar` | Calendar & Tasks | Month grid, today view, next 30 days, event composer with checklists, shared staff reminders |
 | `#/resources` | Community Resources | Category groups with counts, search, printable handouts |
-| `#/awana` | AWANA Clubs | Club roster by club, club-night attendance, handbook progress, awards to hand out, club-night points, and store night |
+| `#/awana` | AWANA Clubs | Club-year summary cards and one-tap links to each AWANA page |
+| `#/awana-clubbers` | AWANA Clubbers | Clubber roster by club, with guardian and grade details |
+| `#/awana-attendance` | AWANA Attendance | Club-night attendance: pick the night and club, tick who came, save |
+| `#/awana-handbook` | AWANA Handbook | Handbook sections as tap-on buttons, awards to hand out |
+| `#/awana-points` | AWANA Club Night Points | Tick the points each clubber earns, then save the night |
+| `#/awana-store` | AWANA Store Night | Prizes with point prices, spending, new club year, printable store sheet |
+| `#/awana-reports` | AWANA Reports | Club-year numbers and a by-club breakdown |
+| `#/awana-guides` | AWANA Policies & Guides | Club rules, safety steps, and how-to notes |
 | `#/reports` | Reports | Range and focus reporting, printable reports, spreadsheet exports |
-| `#/admin` | Admin | Logs and backups, security, volunteers, documents, donors, items, corrections, settings |
+| `#/security` | Security | Sign-in mode, the signed-in staff member, and the latest access records |
+| `#/admin` | Admin | Logs and backups, volunteers, documents, donors, items, corrections, settings |
 
 Routes accept an optional member id (`#/check-in/<member-id>`, `#/rewards/<member-id>`) and preselect that member once per navigation, which is how the dashboard and the directory hand work off to other views. Links that used to jump to an anchor inside the page (`<a href="#some-id">`) were replaced by routes; the only remaining in-page anchor is the skip link.
 
@@ -174,7 +182,7 @@ The `state` object contains the following collections.
 | `staffTodosGlobal` | Shared staff to-do list | `title`, `done`, `ownerId`, `actor` |
 | `settings` | Organization name, hub name, dashboard subtitle | `organizationName`, `hubName`, `subtitle` |
 | `staffUsers` | Local-mode staff accounts only | `displayName`, `username`, `password` |
-| `awana` | AWANA club ministry, kept apart from member records | `clubbers` (`firstName`, `lastName`, `club`, `grade`, `guardianName`, `guardianPhone`, `notes`), `sessions` (`date`, `club`, `presentIds`), `progress` (`clubberId`, `book`, `section`, `datePassed`, `leader`, `award`, `awarded`), `rules` (`id`, `label`, `points`), `pointLog` (`clubberId`, `date`, `club`, `items[]`, `total`), `prizes` (`id`, `name`, `cost`), `spends` (`clubberId`, `prizeName`, `cost`, `date`), `yearStart`, `yearCutoff`, `yearLabel` |
+| `awana` | AWANA club ministry, kept apart from member records | `clubbers` (`firstName`, `lastName`, `club`, `grade`, `guardianName`, `guardianPhone`, `notes`), `sessions` (`date`, `club`, `presentIds`), `progress` (`clubberId`, `book`, `section`, `datePassed`, `leader`, `award`, `awarded`), `rules` (`id`, `label`, `points`), `pointLog` (`clubberId`, `date`, `club`, `items[]`, `total`), `prizes` (`id`, `name`, `cost`), `spends` (`clubberId`, `prizeName`, `cost`, `date`), `guides` (`id`, `title`, `note`, `addedAt`), `yearStart`, `yearCutoff`, `yearLabel` |
 
 **Ledger integrity rule.** `people[].points` is not an independent counter. Every change to a member's balance writes an `activity` entry that records the value *before* and *after* the change. This makes balances auditable and lets the undo feature restore a previous value exactly. The sample dataset is validated against this rule (Section 6).
 
@@ -225,9 +233,11 @@ Administrative records group the **Volunteer Directory** (areas covered, leaders
 - Because a restore is itself destructive, the sequence is: safety backup → staff confirmation → apply → save → log.
 
 ### 4.10 AWANA clubs
-**AWANA Clubs** is a second ministry inside the same application, for a club program rather than the outreach roster. Clubbers are stored in their own `awana` collection, so member points, visits, and care notes never change. The view has four parts: a summary strip (clubbers, sections passed, awards ready, last club night), a clubber list grouped by club with guardian and grade details, a **Club Night Attendance** card where staff pick a night and a club, tick who came, and save (one saved night per date and club, shown in a recent-nights list), and a **Handbook Progress** card where the clubber and book choices show that book's sections as large buttons: a tap marks a section passed with a green check, a second tap unchecks it, and the date, leader, and award fields sit under an optional details line so the common action is one tap. A section with an award shows a *ready* badge and a **Mark Award Given** button, which is the list to take to the award table. Removing a clubber asks for confirmation and also clears that clubber's attendance and progress.
+**AWANA Clubs** is a second ministry inside the same application, for a club program rather than the outreach roster. Clubbers are stored in their own `awana` collection, so member points, visits, and care notes never change. The view is split into small pages, each with its own sidebar link, so a leader can go straight to the job at hand and does not scroll one long page: an overview (summary strip for clubbers, sections passed, awards ready, and last club night, plus one-tap links to the other pages), **Clubbers** (roster grouped by club with guardian and grade details), **Attendance** (pick a night and a club, tick who came, save; one saved night per date and club, shown in a recent-nights list), **Handbook** (the clubber and book choices show that book's sections as large buttons: a tap marks a section passed with a green check, a second tap unchecks it, and the date, leader, and award fields sit under an optional details line so the common action is one tap), **Club Night Points**, and **Store Night**. A section with an award shows a *ready* badge and a **Mark Award Given** button, which is the list to take to the award table. Removing a clubber asks for confirmation and also clears that clubber's attendance and progress.
 
-A **Club Night Points** card scores the night. Staff pick the night and the club, then tick a box for each point a clubber earned: attendance, Bible, uniform, verse, handbook section, and bringing a friend by default. The total per clubber and the total for the night update as boxes are ticked, and the ticks stay as the box shows them on that date. One saved score exists per clubber and night, so re-opening a night shows its saved ticks, and pressing Save Points again replaces them. The point rules live in an **AWANA Point Rules** card on the Admin view, where staff can rename a rule, change its value, add a rule, or remove one; a saved night keeps the points it was given.
+**AWANA Reports** counts this club year from the saved records: clubbers, saved club nights, average present, sections passed, points earned, points spent, and a line for each club. **Policies & Guides** holds the club rules, safety steps, and how-to notes as titled entries with an optional note; staff add and remove them, and they are stored with the AWANA records. **Security** is one page for both ministries: it names the sign-in mode, the signed-in staff member, the staff account count, and the latest access records, and it links to the full logs on Admin.
+
+A **Club Night Points** page scores the night. Staff pick the night and the club, then tick a box for each point a clubber earned: attendance, Bible, uniform, verse, handbook section, and bringing a friend by default. The total per clubber and the total for the night update as boxes are ticked, and the ticks stay as the box shows them on that date. One saved score exists per clubber and night, so re-opening a night shows its saved ticks, and pressing Save Points again replaces them. The point rules live in an **AWANA Point Rules** card on the Admin view, where staff can rename a rule, change its value, add a rule, or remove one; a saved night keeps the points it was given.
 
 An **AWANA Store Night** card turns the points into prizes. A clubber select shows each balance next to the name, a prize select lists every prize with its price, and **Spend Points** refuses a purchase when the balance is too low and states the shortfall. Each purchase goes into a recent-spending list, and the prize list itself is editable (add a prize, set its price, remove a prize). **Start a New Club Year** sets every balance back to zero from today: points already earned stay on file but stop counting, so a clubber's history is never deleted. **Print Store Sheet** prints one page of club, clubber, points earned, points spent, and balance. Clubber rows on the roster show the balance for the current club year. Removing a clubber also removes that clubber's point scores and spending.
 
@@ -448,7 +458,7 @@ window.LIGHTHOUSE_SUPABASE_CONFIG = {
 
 **Signing in.** Open the site and sign in with your staff email and password.
 
-**Getting around.** The sidebar keeps three rows at rest. **Outreach Program** opens a list of its seven sections: Dashboard, Members, Check-In, Points & Rewards, Calendar & Tasks, Resources, and Reports. **AWANA Clubs** goes straight to its page. **Overall** opens Admin, which serves both ministries, so an organization-wide tool does not sit inside a program's list. A third ministry is one more group. Each member also has a profile view, for nine routes in total. The address bar shows the current view (`#/dashboard`, `#/members`, and so on), so any screen can be bookmarked, reloaded, or shared, and the browser back button works. On a phone or narrow window the sidebar becomes a drawer behind the menu button in the top-left corner; press Escape to close it. Links in the dashboard's follow-up queue open the check-in view with that member already selected.
+**Getting around.** The sidebar keeps three rows at rest. **Outreach Program** opens a list of its seven sections: Dashboard, Members, Check-In, Points & Rewards, Calendar & Tasks, Resources, and Reports. **AWANA Ministry** opens a list of its nine pages: Overview, Clubbers, Attendance, Handbook, Club Night Points, Store Night, Reports, Policies & Guides, and Security. **Overall** opens Admin, which serves both ministries, so an organization-wide tool does not sit inside a program's list. A third ministry is one more group. Each member also has a profile view, for nine routes in total. The address bar shows the current view (`#/dashboard`, `#/members`, and so on), so any screen can be bookmarked, reloaded, or shared, and the browser back button works. On a phone or narrow window the sidebar becomes a drawer behind the menu button in the top-left corner; press Escape to close it. Links in the dashboard's follow-up queue open the check-in view with that member already selected.
 
 **Adding a member.** Use **Add Member**; expand **Personal Information** for contact and emergency details. Required: first name, last name, and starting points.
 

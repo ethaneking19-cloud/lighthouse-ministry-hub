@@ -435,7 +435,15 @@ const APP_ROUTES = [
   "calendar",
   "resources",
   "awana",
+  "awana-clubbers",
+  "awana-attendance",
+  "awana-handbook",
+  "awana-points",
+  "awana-store",
+  "awana-reports",
+  "awana-guides",
   "reports",
+  "security",
   "admin",
 ];
 
@@ -448,7 +456,15 @@ const APP_ROUTE_TITLES = {
   calendar: "Calendar & Tasks",
   resources: "Community Resources",
   awana: "AWANA Clubs",
+  "awana-clubbers": "AWANA Clubbers",
+  "awana-attendance": "AWANA Attendance",
+  "awana-handbook": "AWANA Handbook",
+  "awana-points": "AWANA Club Night Points",
+  "awana-store": "AWANA Store Night",
+  "awana-reports": "AWANA Reports",
+  "awana-guides": "AWANA Policies & Guides",
   reports: "Reports",
+  security: "Security",
   admin: "Admin",
 };
 
@@ -462,7 +478,15 @@ const APP_NAV_ROUTES = {
   calendar: "calendar",
   resources: "resources",
   awana: "awana",
+  "awana-clubbers": "awana-clubbers",
+  "awana-attendance": "awana-attendance",
+  "awana-handbook": "awana-handbook",
+  "awana-points": "awana-points",
+  "awana-store": "awana-store",
+  "awana-reports": "awana-reports",
+  "awana-guides": "awana-guides",
   reports: "reports",
+  security: "security",
   admin: "admin",
 };
 
@@ -637,6 +661,16 @@ const elements = {
   awanaPrizeCost: document.querySelector("#awana-prize-cost"),
   awanaPrizeList: document.querySelector("#awana-prize-list"),
   awanaSpendHistory: document.querySelector("#awana-spend-history"),
+  awanaReportYear: document.querySelector("#awana-report-year"),
+  awanaReportStats: document.querySelector("#awana-report-stats"),
+  awanaReportTable: document.querySelector("#awana-report-table"),
+  awanaGuideForm: document.querySelector("#awana-guide-form"),
+  awanaGuideTitle: document.querySelector("#awana-guide-title"),
+  awanaGuideNote: document.querySelector("#awana-guide-note"),
+  awanaGuideStatus: document.querySelector("#awana-guide-status"),
+  awanaGuideList: document.querySelector("#awana-guide-list"),
+  securitySummary: document.querySelector("#security-summary"),
+  securityLog: document.querySelector("#security-log"),
   awanaPrintSheet: document.querySelector("#awana-print-sheet"),
   awanaNewYear: document.querySelector("#awana-new-year"),
   awanaRulesList: document.querySelector("#awana-rules-list"),
@@ -1896,6 +1930,7 @@ function createEmptyAwana() {
     pointLog: [],
     prizes: AWANA_DEFAULT_PRIZES.map((prize) => ({ ...prize })),
     spends: [],
+    guides: [],
     yearStart: "",
     yearCutoff: "",
     yearLabel: "",
@@ -1956,6 +1991,19 @@ function normalizeAwana(raw) {
     pointLog,
     prizes: prizes.length ? prizes : base.prizes,
     spends,
+    guides: (Array.isArray(raw.guides) ? raw.guides : [])
+      .map((guide, index) => {
+        if (!guide || typeof guide !== "object") return null;
+        const title = String(guide.title || "").trim();
+        if (!title) return null;
+        return {
+          id: String(guide.id || `guide-${index + 1}`),
+          title,
+          note: String(guide.note || "").trim(),
+          addedAt: typeof guide.addedAt === "string" ? guide.addedAt : "",
+        };
+      })
+      .filter(Boolean),
     yearStart: typeof raw.yearStart === "string" ? raw.yearStart : "",
     yearCutoff: typeof raw.yearCutoff === "string" ? raw.yearCutoff : "",
     yearLabel: typeof raw.yearLabel === "string" ? raw.yearLabel : "",
@@ -2417,6 +2465,8 @@ function renderAwana() {
   renderAwanaPoints();
   renderAwanaProgress();
   renderAwanaStore();
+  renderAwanaReports();
+  renderAwanaGuides();
 }
 
 if (elements.awanaClubberForm) {
@@ -2763,6 +2813,219 @@ function renderAwanaStore() {
     .join("");
 }
 
+// ---- AWANA reports: one page of club-year numbers ----
+function renderAwanaReports() {
+  if (!elements.awanaReportStats) return;
+  const clubbers = state.awana.clubbers || [];
+  const sessions = (state.awana.sessions || []).filter(awanaEntryInCurrentYear);
+  const progress = (state.awana.progress || []).filter((entry) =>
+    awanaEntryInCurrentYear({ savedAt: entry.recordedAt })
+  );
+  const pointLog = (state.awana.pointLog || []).filter(awanaEntryInCurrentYear);
+  const spends = (state.awana.spends || []).filter(awanaEntryInCurrentYear);
+  const earned = pointLog.reduce((sum, entry) => sum + (Number(entry.total) || 0), 0);
+  const spent = spends.reduce((sum, entry) => sum + (Number(entry.cost) || 0), 0);
+  const present = sessions.reduce(
+    (sum, entry) => sum + (entry.presentIds || []).length,
+    0
+  );
+  const averagePresent = sessions.length
+    ? Math.round((present / sessions.length) * 10) / 10
+    : 0;
+
+  const yearLabel = state.awana.yearLabel || awanaCurrentYearLabel();
+  if (elements.awanaReportYear) {
+    const start = getAwanaYearStart();
+    elements.awanaReportYear.textContent = start
+      ? `Club year ${yearLabel}, started ${formatAwanaDate(start)}.`
+      : `Club year ${yearLabel}.`;
+  }
+
+  const cards = [
+    { label: "Clubbers", value: String(clubbers.length) },
+    { label: "Saved club nights", value: String(sessions.length) },
+    { label: "Average present", value: String(averagePresent) },
+    { label: "Sections passed", value: String(progress.length) },
+    { label: "Points earned", value: String(earned) },
+    { label: "Points spent", value: String(spent) },
+  ];
+  elements.awanaReportStats.innerHTML = cards
+    .map(
+      (card) => `
+        <div class="awana-stat">
+          <span class="awana-stat__label">${escapeHtml(card.label)}</span>
+          <strong class="awana-stat__value">${escapeHtml(card.value)}</strong>
+        </div>`
+    )
+    .join("");
+
+  if (!elements.awanaReportTable) return;
+  const rows = AWANA_CLUBS.map((club) => {
+    const clubClubbers = clubbers.filter((clubber) => clubber.club === club);
+    const clubSessions = sessions.filter((entry) => entry.club === club);
+    const clubPresent = clubSessions.reduce(
+      (sum, entry) => sum + (entry.presentIds || []).length,
+      0
+    );
+    const clubAverage = clubSessions.length
+      ? Math.round((clubPresent / clubSessions.length) * 10) / 10
+      : 0;
+    const clubSections = progress.filter((entry) => {
+      const clubber = getAwanaClubber(entry.clubberId);
+      return clubber && clubber.club === club;
+    }).length;
+    const clubPoints = pointLog
+      .filter((entry) => entry.club === club)
+      .reduce((sum, entry) => sum + (Number(entry.total) || 0), 0);
+    return {
+      club,
+      clubbers: clubClubbers.length,
+      nights: clubSessions.length,
+      average: clubAverage,
+      sections: clubSections,
+      points: clubPoints,
+    };
+  }).filter((row) => row.clubbers > 0 || row.nights > 0 || row.points > 0);
+
+  if (rows.length === 0) {
+    elements.awanaReportTable.innerHTML =
+      "<p class='hint'>No club activity in this club year yet.</p>";
+    return;
+  }
+
+  elements.awanaReportTable.innerHTML = rows
+    .map(
+      (row) => `
+        <div class="awana-clubber">
+          <div>
+            <div class="person__name">${escapeHtml(row.club)}</div>
+            <div class="person__meta">${row.clubbers} ${
+              row.clubbers === 1 ? "clubber" : "clubbers"
+            } &middot; ${row.nights} ${
+              row.nights === 1 ? "night" : "nights"
+            } &middot; ${row.average} average present &middot; ${
+              row.sections
+            } sections &middot; ${row.points} points</div>
+          </div>
+        </div>`
+    )
+    .join("");
+}
+
+// ---- AWANA policies and guides ----
+function renderAwanaGuides() {
+  if (!elements.awanaGuideList) return;
+  const guides = state.awana.guides || [];
+  elements.awanaGuideList.innerHTML = "";
+  if (guides.length === 0) {
+    elements.awanaGuideList.innerHTML =
+      "<p class='hint'>No policies or guides yet. Add the first one above.</p>";
+    return;
+  }
+  [...guides].forEach((guide) => {
+    const row = document.createElement("div");
+    row.className = "awana-progress__row";
+    const info = document.createElement("div");
+    info.innerHTML = `
+      <div class="person__name">${escapeHtml(guide.title)}</div>
+      ${
+        guide.note
+          ? `<div class="person__meta">${escapeHtml(guide.note)}</div>`
+          : ""
+      }`;
+    const tail = document.createElement("div");
+    tail.className = "awana-progress__tail";
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.className = "btn small danger";
+    remove.textContent = "Remove";
+    remove.addEventListener("click", () => {
+      askConfirm({
+        title: "Remove Policy",
+        message: "This removes the policy or guide from the AWANA list.",
+        details: guide.title,
+        confirmLabel: "Remove Policy",
+        onConfirm: () => {
+          state.awana.guides = (state.awana.guides || []).filter(
+            (entry) => entry.id !== guide.id
+          );
+          logAdminAction("Policy Removed", `Removed the AWANA policy ${guide.title}`);
+          saveState();
+          renderAwanaGuides();
+          if (elements.awanaGuideStatus) {
+            elements.awanaGuideStatus.textContent = `Removed ${guide.title}.`;
+          }
+        },
+      });
+    });
+    tail.append(remove);
+    row.append(info, tail);
+    elements.awanaGuideList.append(row);
+  });
+}
+
+// ---- Security page: who signs in, and the latest access records ----
+function getSecurityActorLabel() {
+  if (currentSupabaseUser) {
+    return currentSupabaseUser.email || "Signed-in staff";
+  }
+  if (currentStaffUser) {
+    return currentStaffUser.displayName || currentStaffUser.username || "Signed-in staff";
+  }
+  if (staffMode) return "Staff mode";
+  return "Not signed in";
+}
+
+function renderSecurity() {
+  if (!elements.securitySummary) return;
+  const mode = isSupabaseMode() ? "Shared database sign-in" : "Local demo password";
+  const accessRecords = (state.adminLog || []).filter((entry) =>
+    /denied|fail|security|sign in|access|staff/i.test(
+      `${entry.type || ""} ${entry.detail || ""}`
+    )
+  );
+  const cards = [
+    { label: "Sign-in mode", value: mode },
+    { label: "Signed in as", value: getSecurityActorLabel() },
+    {
+      label: "Staff accounts",
+      value: isSupabaseMode()
+        ? "Shared login"
+        : String((state.staffUsers || []).length),
+    },
+    { label: "Access records", value: String(accessRecords.length) },
+  ];
+  elements.securitySummary.innerHTML = cards
+    .map(
+      (card) => `
+        <div class="summary-item">
+          <span class="summary-label">${escapeHtml(card.label)}</span>
+          <span class="summary-value">${escapeHtml(card.value)}</span>
+        </div>`
+    )
+    .join("");
+
+  if (!elements.securityLog) return;
+  const recent = [...accessRecords].slice(-8).reverse();
+  if (recent.length === 0) {
+    elements.securityLog.innerHTML =
+      "<p class='hint'>No failed or denied actions. Every staff action is still recorded in the Admin log.</p>";
+    return;
+  }
+  elements.securityLog.innerHTML = recent
+    .map((entry) => {
+      const when = entry.timestamp ? new Date(entry.timestamp) : null;
+      const stamp =
+        when && !Number.isNaN(when.getTime()) ? when.toLocaleString() : "";
+      return `<div class="awana-history__row"><strong>${escapeHtml(
+        stamp
+      )}</strong> ${escapeHtml(entry.type || "Action")} &middot; ${escapeHtml(
+        entry.detail || ""
+      )}</div>`;
+    })
+    .join("");
+}
+
 // ---- AWANA point rules: render (Admin page) ----
 function renderAwanaRules() {
   if (!elements.awanaRulesList) return;
@@ -3018,6 +3281,29 @@ if (elements.awanaPrizeForm) {
   });
 }
 
+if (elements.awanaGuideForm) {
+  elements.awanaGuideForm.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const title = elements.awanaGuideTitle ? elements.awanaGuideTitle.value.trim() : "";
+    const note = elements.awanaGuideNote ? elements.awanaGuideNote.value.trim() : "";
+    if (!title) return;
+    state.awana.guides = state.awana.guides || [];
+    state.awana.guides.push({
+      id: crypto.randomUUID(),
+      title,
+      note,
+      addedAt: new Date().toISOString(),
+    });
+    elements.awanaGuideForm.reset();
+    logAdminAction("Policy Added", `Added the AWANA policy ${title}`);
+    saveState();
+    renderAwanaGuides();
+    if (elements.awanaGuideStatus) {
+      elements.awanaGuideStatus.textContent = `Added ${title}.`;
+    }
+  });
+}
+
 if (elements.awanaNewYear) {
   elements.awanaNewYear.addEventListener("click", () => {
     askConfirm({
@@ -3127,6 +3413,7 @@ function renderAll() {
   renderStaffUsers();
   renderRestoreControls();
   renderRedeemPoints();
+  renderSecurity();
   renderAdminLog();
   renderBackupStatus();
   hydrateTasks();
@@ -3211,6 +3498,8 @@ function applyRoute(options = {}) {
       Boolean(group.querySelector('.app-nav__link[aria-current="page"]'))
     );
   });
+
+  renderSecurity();
 
   const title = APP_ROUTE_TITLES[route.page] || "Dashboard";
   if (elements.appPageTitle) elements.appPageTitle.textContent = title;

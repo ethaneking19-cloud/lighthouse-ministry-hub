@@ -84,13 +84,56 @@
                   <svg class="app-nav__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V10M18 20V4M6 20v-4"/></svg>
                   <span>Reports</span>
                 </a>
+                <a href="#/security" class="app-nav__link" data-route="security">
+                  <svg class="app-nav__icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                  <span>Security</span>
+                </a>
               </div>
             </details>
 
-            <a href="#/awana" class="app-nav__link" data-route="awana">
-              <svg class="app-nav__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 4h6a4 4 0 0 1 4 4v12a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v12a3 3 0 0 1 3-3h7z"/></svg>
-              <span>AWANA Clubs</span>
-            </a>
+            <details class="app-nav__group" data-nav-group="awana">
+              <summary class="app-nav__group-label">
+                <span>AWANA Ministry</span>
+              </summary>
+              <div class="app-nav__group-links">
+                <a href="#/awana" class="app-nav__link" data-route="awana">
+                  <svg class="app-nav__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 4h6a4 4 0 0 1 4 4v12a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v12a3 3 0 0 1 3-3h7z"/></svg>
+                  <span>Overview</span>
+                </a>
+                <a href="#/awana-clubbers" class="app-nav__link" data-route="awana-clubbers">
+                  <svg class="app-nav__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9.5" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M15.5 3.13a4 4 0 0 1 0 7.75"/></svg>
+                  <span>Clubbers</span>
+                </a>
+                <a href="#/awana-attendance" class="app-nav__link" data-route="awana-attendance">
+                  <svg class="app-nav__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="M22 4 12 14.01l-3-3"/></svg>
+                  <span>Attendance</span>
+                </a>
+                <a href="#/awana-handbook" class="app-nav__link" data-route="awana-handbook">
+                  <svg class="app-nav__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+                  <span>Handbook</span>
+                </a>
+                <a href="#/awana-points" class="app-nav__link" data-route="awana-points">
+                  <svg class="app-nav__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V10M18 20V4M6 20v-4"/></svg>
+                  <span>Club Night Points</span>
+                </a>
+                <a href="#/awana-store" class="app-nav__link" data-route="awana-store">
+                  <svg class="app-nav__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+                  <span>Store Night</span>
+                </a>
+                <a href="#/awana-reports" class="app-nav__link" data-route="awana-reports">
+                  <svg class="app-nav__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V10M18 20V4M6 20v-4"/></svg>
+                  <span>Reports</span>
+                </a>
+                <a href="#/awana-guides" class="app-nav__link" data-route="awana-guides">
+                  <svg class="app-nav__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/></svg>
+                  <span>Policies &amp; Guides</span>
+                </a>
+                <a href="#/security" class="app-nav__link" data-route="security">
+                  <svg class="app-nav__icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                  <span>Security</span>
+                </a>
+              </div>
+            </details>
 
             <details class="app-nav__group app-nav__group--overall" data-nav-group="overall">
               <summary class="app-nav__group-label">
@@ -98,7 +141,7 @@
               </summary>
               <div class="app-nav__group-links">
                 <a href="#/admin" class="app-nav__link" data-route="admin">
-                  <svg class="app-nav__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                  <svg class="app-nav__icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
                   <span>Admin</span>
                 </a>
               </div>
@@ -1077,9 +1120,18 @@
             records, so points and care notes stay as they are.
           </p>
           <div id="awana-stats" class="awana-stats" aria-live="polite"></div>
+          <div class="awana-jump" role="group" aria-label="AWANA pages">
+            <a class="btn secondary" href="#/awana-clubbers">Clubbers</a>
+            <a class="btn secondary" href="#/awana-attendance">Attendance</a>
+            <a class="btn secondary" href="#/awana-handbook">Handbook</a>
+            <a class="btn secondary" href="#/awana-points">Club Night Points</a>
+            <a class="btn secondary" href="#/awana-store">Store Night</a>
+            <a class="btn secondary" href="#/awana-reports">Reports</a>
+            <a class="btn secondary" href="#/awana-guides">Policies &amp; Guides</a>
+          </div>
         </section>
 
-        <section id="awana-roster-card" class="card card--directory span-2" data-page="awana">
+        <section id="awana-roster-card" class="card card--directory span-2" data-page="awana-clubbers">
           <div class="card__header">
             <h2>Clubbers</h2>
             <span id="awana-clubber-count" class="hint" aria-live="polite"></span>
@@ -1118,7 +1170,7 @@
           <div id="awana-roster" class="awana-roster"></div>
         </section>
 
-        <section id="awana-attendance-card" class="card span-2" data-page="awana">
+        <section id="awana-attendance-card" class="card span-2" data-page="awana-attendance">
           <h2>Club Night Attendance</h2>
           <div class="awana-controls">
             <label>
@@ -1136,7 +1188,7 @@
           <div id="awana-session-history" class="awana-history"></div>
         </section>
 
-        <section id="awana-points-card" class="card span-2" data-page="awana">
+        <section id="awana-points-card" class="card span-2" data-page="awana-points">
           <h2>Club Night Points</h2>
           <p class="hint">
             Tick the points each clubber earns on this night, then press Save Points. A saved night
@@ -1158,7 +1210,7 @@
           <p id="awana-points-status" class="hint" role="status" aria-live="polite"></p>
         </section>
 
-        <section id="awana-progress-card" class="card span-2" data-page="awana">
+        <section id="awana-progress-card" class="card span-2" data-page="awana-handbook">
           <h2>Handbook Progress</h2>
           <p class="hint">
             Pick the clubber, then tap the section the clubber passed. Tap it
@@ -1215,7 +1267,7 @@
           <div id="awana-progress-list" class="awana-progress"></div>
         </section>
 
-        <section id="awana-store-card" class="card span-2" data-page="awana">
+        <section id="awana-store-card" class="card span-2" data-page="awana-store">
           <h2>AWANA Store Night</h2>
           <p class="hint">
             Clubbers spend points on prizes at store night. Each spend is taken off the clubber's
@@ -1257,6 +1309,65 @@
               Start a New Club Year
             </button>
           </div>
+        </section>
+
+        <section id="awana-reports-card" class="card span-2" data-page="awana-reports">
+          <h2>AWANA Reports</h2>
+          <p class="hint">
+            Numbers for this club year, taken from the clubbers, saved nights,
+            handbook records, points, and store spending.
+          </p>
+          <p id="awana-report-year" class="hint awana-sections__count"></p>
+          <div id="awana-report-stats" class="awana-stats"></div>
+          <h3>By Club</h3>
+          <div id="awana-report-table" class="table"></div>
+        </section>
+
+        <section id="awana-guides-card" class="card span-2" data-page="awana-guides">
+          <h2>Policies &amp; Guides</h2>
+          <p class="hint">
+            Keep the club rules, safety steps, and how-to notes here, so a leader
+            can find them on a phone.
+          </p>
+          <form id="awana-guide-form" class="form awana-form">
+            <label>
+              Title
+              <input
+                id="awana-guide-title"
+                type="text"
+                name="title"
+                placeholder="Check-in steps"
+                required
+              />
+            </label>
+            <label>
+              Note
+              <input
+                id="awana-guide-note"
+                type="text"
+                name="note"
+                placeholder="What to do, in one or two lines"
+              />
+            </label>
+            <button type="submit" class="btn primary">Add Policy or Guide</button>
+          </form>
+          <p id="awana-guide-status" class="hint" role="status" aria-live="polite"></p>
+          <div id="awana-guide-list" class="awana-progress"></div>
+        </section>
+
+        <section id="security-card" class="card span-2" data-page="security">
+          <h2>Security</h2>
+          <p class="hint">
+            Who can open this hub, how they sign in, and the latest access
+            records. Both the Outreach Program and AWANA use this page.
+          </p>
+          <div id="security-summary" class="summary-grid"></div>
+          <h3>Recent Access Records</h3>
+          <div id="security-log" class="awana-history"></div>
+          <p class="hint">
+            Full logs, backups, and restore tools live on the
+            <a href="#/admin">Admin page</a>.
+          </p>
         </section>
 
         <section id="reports-card" class="card span-2" data-page="reports">

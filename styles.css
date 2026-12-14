@@ -3683,6 +3683,17 @@ textarea[aria-invalid="true"],
   font-size: 1.35rem;
 }
 
+.awana-jump {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.awana-jump .btn {
+  text-decoration: none;
+}
+
 .awana-form {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
