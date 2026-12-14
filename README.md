@@ -22,8 +22,7 @@ The app is a static single-page application presented as a staff operations cons
 | `#/awana-attendance` | AWANA Attendance | Night and club, tick who came, save |
 | `#/awana-handbook` | AWANA Handbook | Sections as tap-on buttons, awards to hand out |
 | `#/awana-points` | AWANA Club Night Points | Tick points per clubber, save the night |
-| `#/awana-store` | AWANA Store Night | Prizes, spending, new club year, printable sheet |
-| `#/awana-reports` | AWANA Reports | Club-year numbers and a by-club breakdown |
+| `#/awana-reports` | AWANA Reports | Club-year numbers, by-club breakdown, printable point totals |
 | `#/awana-guides` | AWANA Policies & Guides | Club rules, safety steps, how-to notes |
 | `#/reports` | Reports | Range and focus reporting, printable reports, spreadsheet export |
 | `#/security` | Security | Sign-in mode, signed-in staff, latest access records |
@@ -43,8 +42,8 @@ The layout is responsive from 1440 px down to 320 px. The sidebar is fixed on wi
 - Coordinate staff events, checklists, reminders, volunteers, documents, and donors.
 - Maintain community-resource records grouped by category.
 - Run a second ministry beside the outreach roster: AWANA clubbers grouped by club, saved club-night attendance, and handbook sections that a leader taps on and off as big buttons, plus a list of awards to hand out. Clubber records are stored apart from member records.
-- Score an AWANA club night from editable point rules, show each clubber's balance, and run store night: prizes with point prices, a spending record, a new club year that starts every balance at zero, and a printable store sheet.
-- Open the AWANA work as separate pages — overview, clubbers, attendance, handbook, points, store, reports, and policies and guides — instead of one long page, and keep a Security page in both ministry groups.
+- Score an AWANA club night from editable point rules, show each clubber's point total for the club year, and print a point-totals sheet for store night. Starting a new club year sets every total back to zero and keeps older points on file.
+- Open the AWANA work as separate pages — overview, clubbers, attendance, handbook, points, reports, and policies and guides — instead of one long page, and keep a Security page in both ministry groups.
 - Produce range-based reports, printable reports, spreadsheet exports, and JSON backups.
 - Use validation, correction controls, administrative logs, and restore tools.
 

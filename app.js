@@ -439,7 +439,6 @@ const APP_ROUTES = [
   "awana-attendance",
   "awana-handbook",
   "awana-points",
-  "awana-store",
   "awana-reports",
   "awana-guides",
   "reports",
@@ -460,7 +459,6 @@ const APP_ROUTE_TITLES = {
   "awana-attendance": "AWANA Attendance",
   "awana-handbook": "AWANA Handbook",
   "awana-points": "AWANA Club Night Points",
-  "awana-store": "AWANA Store Night",
   "awana-reports": "AWANA Reports",
   "awana-guides": "AWANA Policies & Guides",
   reports: "Reports",
@@ -482,7 +480,6 @@ const APP_NAV_ROUTES = {
   "awana-attendance": "awana-attendance",
   "awana-handbook": "awana-handbook",
   "awana-points": "awana-points",
-  "awana-store": "awana-store",
   "awana-reports": "awana-reports",
   "awana-guides": "awana-guides",
   reports: "reports",
@@ -651,16 +648,6 @@ const elements = {
   awanaPointsTotal: document.querySelector("#awana-points-total"),
   awanaSavePoints: document.querySelector("#awana-save-points"),
   awanaPointsStatus: document.querySelector("#awana-points-status"),
-  awanaStoreClubber: document.querySelector("#awana-store-clubber"),
-  awanaStorePrize: document.querySelector("#awana-store-prize"),
-  awanaStoreSpend: document.querySelector("#awana-store-spend"),
-  awanaStoreStatus: document.querySelector("#awana-store-status"),
-  awanaYearLabel: document.querySelector("#awana-year-label"),
-  awanaPrizeForm: document.querySelector("#awana-prize-form"),
-  awanaPrizeName: document.querySelector("#awana-prize-name"),
-  awanaPrizeCost: document.querySelector("#awana-prize-cost"),
-  awanaPrizeList: document.querySelector("#awana-prize-list"),
-  awanaSpendHistory: document.querySelector("#awana-spend-history"),
   awanaReportYear: document.querySelector("#awana-report-year"),
   awanaReportStats: document.querySelector("#awana-report-stats"),
   awanaReportTable: document.querySelector("#awana-report-table"),
@@ -671,7 +658,8 @@ const elements = {
   awanaGuideList: document.querySelector("#awana-guide-list"),
   securitySummary: document.querySelector("#security-summary"),
   securityLog: document.querySelector("#security-log"),
-  awanaPrintSheet: document.querySelector("#awana-print-sheet"),
+  awanaPrintPoints: document.querySelector("#awana-print-points"),
+  awanaReportStatus: document.querySelector("#awana-report-status"),
   awanaNewYear: document.querySelector("#awana-new-year"),
   awanaRulesList: document.querySelector("#awana-rules-list"),
   awanaRuleAddForm: document.querySelector("#awana-rule-add-form"),
@@ -2160,7 +2148,7 @@ function renderAwanaRoster() {
           : "No guardian on file",
       ];
       if (clubber.notes) details.push(clubber.notes);
-      details.push(`${awanaBalance(clubber.id)} points this club year`);
+      details.push(`${awanaEarnedPoints(clubber.id)} points this club year`);
       info.innerHTML = `
         <div class="person__name">${escapeHtml(clubber.firstName)} ${escapeHtml(clubber.lastName)}</div>
         <div class="person__meta">${escapeHtml(details.join(" | "))}</div>`;
@@ -2464,7 +2452,6 @@ function renderAwana() {
   renderAwanaAttendance();
   renderAwanaPoints();
   renderAwanaProgress();
-  renderAwanaStore();
   renderAwanaReports();
   renderAwanaGuides();
 }
@@ -2571,13 +2558,6 @@ function getAwanaRules() {
   return state.awana.rules;
 }
 
-function getAwanaPrizes() {
-  if (!Array.isArray(state.awana.prizes) || state.awana.prizes.length === 0) {
-    state.awana.prizes = AWANA_DEFAULT_PRIZES.map((prize) => ({ ...prize }));
-  }
-  return state.awana.prizes;
-}
-
 function getAwanaYearStart() {
   return String(state.awana.yearStart || "");
 }
@@ -2599,16 +2579,6 @@ function awanaEarnedPoints(clubberId) {
   return (state.awana.pointLog || [])
     .filter((entry) => entry.clubberId === clubberId && awanaEntryInCurrentYear(entry))
     .reduce((sum, entry) => sum + (Number(entry.total) || 0), 0);
-}
-
-function awanaSpentPoints(clubberId) {
-  return (state.awana.spends || [])
-    .filter((entry) => entry.clubberId === clubberId && awanaEntryInCurrentYear(entry))
-    .reduce((sum, entry) => sum + (Number(entry.cost) || 0), 0);
-}
-
-function awanaBalance(clubberId) {
-  return awanaEarnedPoints(clubberId) - awanaSpentPoints(clubberId);
 }
 
 function awanaCurrentYearLabel() {
@@ -2727,92 +2697,6 @@ function renderAwanaPoints() {
   updateAwanaPointsTotals();
 }
 
-// ---- AWANA store night: render ----
-function renderAwanaStore() {
-  if (!elements.awanaPrizeList) return;
-  const clubbers = state.awana.clubbers || [];
-  const prizes = getAwanaPrizes();
-
-  fillAwanaSelect(
-    elements.awanaStoreClubber,
-    sortAwanaByName(clubbers).map((clubber) => ({
-      value: clubber.id,
-      label: `${clubber.firstName} ${clubber.lastName} (${awanaBalance(clubber.id)} pts)`,
-    }))
-  );
-  fillAwanaSelect(
-    elements.awanaStorePrize,
-    prizes.map((prize) => ({
-      value: prize.id,
-      label: `${prize.name} - ${prize.cost} pts`,
-    }))
-  );
-
-  if (elements.awanaYearLabel) {
-    const yearStart = getAwanaYearStart();
-    const label = state.awana.yearLabel || awanaCurrentYearLabel();
-    elements.awanaYearLabel.textContent = yearStart
-      ? `Club year ${label} started ${formatAwanaDate(
-          yearStart
-        )}. Points from older club years stay on file but do not count.`
-      : `Club year ${label}. Press Start a New Club Year to set every balance back to zero.`;
-  }
-
-  elements.awanaPrizeList.innerHTML = "";
-  if (prizes.length === 0) {
-    elements.awanaPrizeList.innerHTML =
-      "<p class='hint'>No prizes yet. Add the first one with the form above.</p>";
-  } else {
-    prizes.forEach((prize) => {
-      const row = document.createElement("div");
-      row.className = "awana-prize";
-      const label = document.createElement("span");
-      label.textContent = `${prize.name} - ${prize.cost} pts`;
-      const removeButton = document.createElement("button");
-      removeButton.type = "button";
-      removeButton.className = "btn small danger";
-      removeButton.textContent = "Remove";
-      removeButton.addEventListener("click", () => {
-        askConfirm({
-          title: "Remove Prize",
-          message: "This removes the prize from the store list. Past spending stays on file.",
-          details: `${prize.name} - ${prize.cost} pts`,
-          confirmLabel: "Remove Prize",
-          onConfirm: () => {
-            state.awana.prizes = getAwanaPrizes().filter((entry) => entry.id !== prize.id);
-            logAdminAction("Prize Removed", `Removed ${prize.name} from the AWANA store`);
-            saveState();
-            renderAwana();
-          },
-        });
-      });
-      row.append(label, removeButton);
-      elements.awanaPrizeList.append(row);
-    });
-  }
-
-  if (!elements.awanaSpendHistory) return;
-  const recent = [...(state.awana.spends || [])]
-    .sort((a, b) => String(b.date).localeCompare(String(a.date)))
-    .slice(0, 8);
-  if (recent.length === 0) {
-    elements.awanaSpendHistory.innerHTML = "<p class='hint'>No points spent yet.</p>";
-    return;
-  }
-  elements.awanaSpendHistory.innerHTML = recent
-    .map(
-      (entry) =>
-        `<div class="awana-history__row"><strong>${escapeHtml(
-          formatAwanaDate(entry.date)
-        )}</strong> ${escapeHtml(
-          getAwanaClubberName(entry.clubberId)
-        )} &middot; ${escapeHtml(entry.prizeName || "Prize")} &middot; ${
-          Number(entry.cost) || 0
-        } pts</div>`
-    )
-    .join("");
-}
-
 // ---- AWANA reports: one page of club-year numbers ----
 function renderAwanaReports() {
   if (!elements.awanaReportStats) return;
@@ -2822,9 +2706,7 @@ function renderAwanaReports() {
     awanaEntryInCurrentYear({ savedAt: entry.recordedAt })
   );
   const pointLog = (state.awana.pointLog || []).filter(awanaEntryInCurrentYear);
-  const spends = (state.awana.spends || []).filter(awanaEntryInCurrentYear);
   const earned = pointLog.reduce((sum, entry) => sum + (Number(entry.total) || 0), 0);
-  const spent = spends.reduce((sum, entry) => sum + (Number(entry.cost) || 0), 0);
   const present = sessions.reduce(
     (sum, entry) => sum + (entry.presentIds || []).length,
     0
@@ -2847,7 +2729,6 @@ function renderAwanaReports() {
     { label: "Average present", value: String(averagePresent) },
     { label: "Sections passed", value: String(progress.length) },
     { label: "Points earned", value: String(earned) },
-    { label: "Points spent", value: String(spent) },
   ];
   elements.awanaReportStats.innerHTML = cards
     .map(
@@ -3087,8 +2968,8 @@ function renderAwanaRules() {
   });
 }
 
-// ---- AWANA store sheet printout ----
-function printAwanaStoreSheet() {
+// ---- AWANA point totals printout, for store night ----
+function printAwanaPointTotals() {
   const printWindow = window.open("", "_blank", "width=900,height=700");
   if (!printWindow) return;
   const clubbers = state.awana.clubbers || [];
@@ -3101,8 +2982,6 @@ function printAwanaStoreSheet() {
           <td>${escapeHtml(club)}</td>
           <td>${escapeHtml(`${clubber.firstName} ${clubber.lastName}`.trim())}</td>
           <td>${awanaEarnedPoints(clubber.id)}</td>
-          <td>${awanaSpentPoints(clubber.id)}</td>
-          <td>${awanaBalance(clubber.id)}</td>
         </tr>`
       )
       .join("");
@@ -3113,7 +2992,7 @@ function printAwanaStoreSheet() {
     <!doctype html>
     <html>
       <head>
-        <title>AWANA Store Night Sheet</title>
+        <title>AWANA Points This Year</title>
         <style>
           body { font-family: Georgia, serif; color: #173226; padding: 32px; }
           h1 { margin-bottom: 4px; }
@@ -3124,13 +3003,13 @@ function printAwanaStoreSheet() {
         </style>
       </head>
       <body>
-        <h1>AWANA Store Night Sheet</h1>
+        <h1>AWANA Points This Year</h1>
         <p class="meta">Club year ${escapeHtml(yearLabel)} &middot; Printed ${new Date().toLocaleDateString()}</p>
         <table>
           <thead>
-            <tr><th>Club</th><th>Clubber</th><th>Points earned</th><th>Points spent</th><th>Balance</th></tr>
+            <tr><th>Club</th><th>Clubber</th><th>Points</th></tr>
           </thead>
-          <tbody>${rows || '<tr><td colspan="5">No clubbers on the list.</td></tr>'}</tbody>
+          <tbody>${rows || '<tr><td colspan="3">No clubbers on the list.</td></tr>'}</tbody>
         </table>
       </body>
     </html>
@@ -3224,63 +3103,6 @@ if (elements.awanaSavePoints) {
   });
 }
 
-if (elements.awanaStoreSpend) {
-  elements.awanaStoreSpend.addEventListener("click", () => {
-    const clubberId = elements.awanaStoreClubber ? elements.awanaStoreClubber.value : "";
-    const prizeId = elements.awanaStorePrize ? elements.awanaStorePrize.value : "";
-    const clubber = getAwanaClubber(clubberId);
-    const prize = getAwanaPrizes().find((entry) => entry.id === prizeId);
-    if (!clubber || !prize) {
-      if (elements.awanaStoreStatus) {
-        elements.awanaStoreStatus.textContent = "Pick a clubber and a prize first.";
-      }
-      return;
-    }
-    const balance = awanaBalance(clubberId);
-    if (balance < prize.cost) {
-      if (elements.awanaStoreStatus) {
-        elements.awanaStoreStatus.textContent = `${clubber.firstName} has ${balance} ${
-          balance === 1 ? "point" : "points"
-        }. ${prize.name} costs ${prize.cost} points.`;
-      }
-      return;
-    }
-    state.awana.spends.push({
-      id: crypto.randomUUID(),
-      clubberId,
-      prizeId: prize.id,
-      prizeName: prize.name,
-      cost: prize.cost,
-      date: awanaToday(),
-      savedAt: new Date().toISOString(),
-    });
-    logAdminAction(
-      "Store Night",
-      `${clubber.firstName} ${clubber.lastName} spent ${prize.cost} points on ${prize.name}`
-    );
-    saveState();
-    if (elements.awanaStoreStatus) {
-      elements.awanaStoreStatus.textContent = `${clubber.firstName} spent ${prize.cost} points on ${prize.name}. ${balance - prize.cost} left.`;
-    }
-    renderAwana();
-  });
-}
-
-if (elements.awanaPrizeForm) {
-  elements.awanaPrizeForm.addEventListener("submit", (event) => {
-    event.preventDefault();
-    const name = elements.awanaPrizeName ? elements.awanaPrizeName.value.trim() : "";
-    const cost = Number(elements.awanaPrizeCost ? elements.awanaPrizeCost.value : 0);
-    if (!name || !Number.isFinite(cost) || cost < 0) return;
-    getAwanaPrizes().push({ id: crypto.randomUUID(), name, cost: Math.round(cost) });
-    logAdminAction("Prize Added", `Added ${name} to the AWANA store for ${Math.round(cost)} points`);
-    elements.awanaPrizeForm.reset();
-    if (elements.awanaPrizeCost) elements.awanaPrizeCost.value = "10";
-    saveState();
-    renderAwana();
-  });
-}
-
 if (elements.awanaGuideForm) {
   elements.awanaGuideForm.addEventListener("submit", (event) => {
     event.preventDefault();
@@ -3309,7 +3131,7 @@ if (elements.awanaNewYear) {
     askConfirm({
       title: "Start a New Club Year",
       message:
-        "This sets every clubber balance back to zero on today's date. Points, spending, and history stay on file.",
+        "This sets every clubber's point total back to zero on today's date. The older points and history stay on file.",
       confirmLabel: "Start New Year",
       onConfirm: () => {
         state.awana.yearStart = awanaToday();
@@ -3320,8 +3142,8 @@ if (elements.awanaNewYear) {
           `AWANA points set to zero from ${state.awana.yearStart} (club year ${state.awana.yearLabel})`
         );
         saveState();
-        if (elements.awanaStoreStatus) {
-          elements.awanaStoreStatus.textContent = `Club year ${state.awana.yearLabel} started. Every balance is back to zero.`;
+        if (elements.awanaReportStatus) {
+          elements.awanaReportStatus.textContent = `Club year ${state.awana.yearLabel} started. Every point total starts at zero.`;
         }
         renderAwana();
       },
@@ -3329,9 +3151,9 @@ if (elements.awanaNewYear) {
   });
 }
 
-if (elements.awanaPrintSheet) {
-  elements.awanaPrintSheet.addEventListener("click", () => {
-    printAwanaStoreSheet();
+if (elements.awanaPrintPoints) {
+  elements.awanaPrintPoints.addEventListener("click", () => {
+    printAwanaPointTotals();
   });
 }
 

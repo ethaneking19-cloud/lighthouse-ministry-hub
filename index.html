@@ -116,10 +116,6 @@
                   <svg class="app-nav__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V10M18 20V4M6 20v-4"/></svg>
                   <span>Club Night Points</span>
                 </a>
-                <a href="#/awana-store" class="app-nav__link" data-route="awana-store">
-                  <svg class="app-nav__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
-                  <span>Store Night</span>
-                </a>
                 <a href="#/awana-reports" class="app-nav__link" data-route="awana-reports">
                   <svg class="app-nav__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V10M18 20V4M6 20v-4"/></svg>
                   <span>Reports</span>
@@ -1125,7 +1121,6 @@
             <a class="btn secondary" href="#/awana-attendance">Attendance</a>
             <a class="btn secondary" href="#/awana-handbook">Handbook</a>
             <a class="btn secondary" href="#/awana-points">Club Night Points</a>
-            <a class="btn secondary" href="#/awana-store">Store Night</a>
             <a class="btn secondary" href="#/awana-reports">Reports</a>
             <a class="btn secondary" href="#/awana-guides">Policies &amp; Guides</a>
           </div>
@@ -1267,57 +1262,25 @@
           <div id="awana-progress-list" class="awana-progress"></div>
         </section>
 
-        <section id="awana-store-card" class="card span-2" data-page="awana-store">
-          <h2>AWANA Store Night</h2>
-          <p class="hint">
-            Clubbers spend points on prizes at store night. Each spend is taken off the clubber's
-            balance and kept in the history below.
-          </p>
-          <p id="awana-year-label" class="hint"></p>
-          <div class="awana-controls">
-            <label>
-              Clubber
-              <select id="awana-store-clubber"></select>
-            </label>
-            <label>
-              Prize
-              <select id="awana-store-prize"></select>
-            </label>
-            <button id="awana-store-spend" type="button" class="btn primary">Spend Points</button>
-          </div>
-          <p id="awana-store-status" class="hint" role="status" aria-live="polite"></p>
-          <h3>Prizes and Point Prices</h3>
-          <form id="awana-prize-form" class="form awana-form">
-            <label>
-              Prize Name
-              <input id="awana-prize-name" type="text" name="name" required />
-            </label>
-            <label>
-              Points
-              <input id="awana-prize-cost" type="number" name="cost" min="0" value="10" required />
-            </label>
-            <button type="submit" class="btn secondary">Add Prize</button>
-          </form>
-          <div id="awana-prize-list" class="awana-prize-list"></div>
-          <h3>Recent Spending</h3>
-          <div id="awana-spend-history" class="awana-history"></div>
-          <div class="header-actions">
-            <button id="awana-print-sheet" type="button" class="btn secondary">
-              Print Store Sheet
-            </button>
-            <button id="awana-new-year" type="button" class="btn secondary">
-              Start a New Club Year
-            </button>
-          </div>
-        </section>
-
         <section id="awana-reports-card" class="card span-2" data-page="awana-reports">
-          <h2>AWANA Reports</h2>
+          <div class="card__header">
+            <h2>AWANA Reports</h2>
+            <div class="header-actions">
+              <button id="awana-print-points" type="button" class="btn secondary">
+                Print Point Totals
+              </button>
+              <button id="awana-new-year" type="button" class="btn secondary">
+                Start a New Club Year
+              </button>
+            </div>
+          </div>
           <p class="hint">
             Numbers for this club year, taken from the clubbers, saved nights,
-            handbook records, points, and store spending.
+            handbook records, and points. Print a sheet of each clubber's points
+            for store night.
           </p>
           <p id="awana-report-year" class="hint awana-sections__count"></p>
+          <p id="awana-report-status" class="hint" role="status" aria-live="polite"></p>
           <div id="awana-report-stats" class="awana-stats"></div>
           <h3>By Club</h3>
           <div id="awana-report-table" class="table"></div>
