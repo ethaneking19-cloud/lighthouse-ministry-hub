@@ -1144,34 +1144,58 @@
 
         <section id="awana-progress-card" class="card span-2" data-page="awana">
           <h2>Handbook Progress</h2>
-          <p class="hint">Record each section a clubber passes. The award column shows what to hand out.</p>
-          <form id="awana-progress-form" class="form awana-form">
+          <p class="hint">
+            Pick the clubber, then tap the section the clubber passed. Tap it
+            again to undo. A green button with a check mark means passed.
+          </p>
+          <div class="form awana-form">
             <label>
               Clubber
-              <select id="awana-progress-clubber" name="clubberId"></select>
+              <select id="awana-progress-clubber"></select>
             </label>
             <label>
               Book
-              <select id="awana-progress-book" name="book"></select>
+              <select id="awana-progress-book"></select>
             </label>
-            <label>
-              Section
-              <input type="text" name="section" placeholder="1:4" required />
-            </label>
-            <label>
-              Date Passed
-              <input id="awana-progress-date" type="date" name="datePassed" />
-            </label>
-            <label>
-              Leader
-              <input type="text" name="leader" placeholder="Leader who signed it off" />
-            </label>
-            <label>
-              Award
-              <input type="text" name="award" placeholder="Badge or pin, if any" />
-            </label>
-            <button type="submit" class="btn primary">Record Section</button>
-          </form>
+          </div>
+          <p id="awana-progress-count" class="hint awana-sections__count"></p>
+          <div
+            id="awana-progress-sections"
+            class="awana-sections"
+            role="group"
+            aria-label="Sections in this book"
+          ></div>
+          <p
+            id="awana-progress-status"
+            class="hint awana-sections__status"
+            role="status"
+            aria-live="polite"
+          ></p>
+          <details class="awana-more">
+            <summary>Add a date, leader or award (optional)</summary>
+            <div class="form awana-form">
+              <label>
+                Date Passed
+                <input id="awana-progress-date" type="date" />
+              </label>
+              <label>
+                Leader
+                <input
+                  id="awana-progress-leader"
+                  type="text"
+                  placeholder="Leader who signed it off"
+                />
+              </label>
+              <label>
+                Award
+                <input
+                  id="awana-progress-award"
+                  type="text"
+                  placeholder="Badge or pin, if any"
+                />
+              </label>
+            </div>
+          </details>
           <div id="awana-progress-list" class="awana-progress"></div>
         </section>
 

@@ -32,14 +32,14 @@ Lighthouse Ministry Hub is a **static single-page application** with an optional
 
 | Layer | Technology | Notes |
 |---|---|---|
-| Markup | `index.html` (1,346 lines) | One page holds every view; a hash router shows one view at a time |
-| Styling | `styles.css` (3,882 lines) | Custom design system; no CSS framework |
-| Application logic | `app.js` (8,747 lines) | Plain JavaScript, no build step, no bundler |
+| Markup | `index.html` (1,370 lines) | One page holds every view; a hash router shows one view at a time |
+| Styling | `styles.css` (3,958 lines) | Custom design system; no CSS framework |
+| Application logic | `app.js` (8,868 lines) | Plain JavaScript, no build step, no bundler |
 | Spreadsheet export | `xlsx.full.min.js` (vendored SheetJS) | Client-side `.xlsx` generation |
 | DOCX extraction | `mammoth.browser.min.js` (vendored) | Reads uploaded Word documents |
 | Authentication and shared state | Supabase Auth + Postgres | Loaded from CDN, with a local config stub |
 
-Total shipped application source is roughly 13,975 lines across the three primary files.
+Total shipped application source is roughly 14,196 lines across the three primary files.
 
 There is **no build step**. The repository is published as static files, which keeps deployment simple and makes the project inspectable by an instructor or a future maintainer without a toolchain.
 
@@ -225,7 +225,7 @@ Administrative records group the **Volunteer Directory** (areas covered, leaders
 - Because a restore is itself destructive, the sequence is: safety backup → staff confirmation → apply → save → log.
 
 ### 4.10 AWANA clubs
-**AWANA Clubs** is a second ministry inside the same application, for a club program rather than the outreach roster. Clubbers are stored in their own `awana` collection, so member points, visits, and care notes never change. The view has four parts: a summary strip (clubbers, sections passed, awards ready, last club night), a clubber list grouped by club with guardian and grade details, a **Club Night Attendance** card where staff pick a night and a club, tick who came, and save (one saved night per date and club, shown in a recent-nights list), and a **Handbook Progress** card where each passed section records the book, section, date, and the leader who signed it off. A section with an award shows a *ready* badge and a **Mark Award Given** button, which is the list to take to the award table. Removing a clubber asks for confirmation and also clears that clubber's attendance and progress.
+**AWANA Clubs** is a second ministry inside the same application, for a club program rather than the outreach roster. Clubbers are stored in their own `awana` collection, so member points, visits, and care notes never change. The view has four parts: a summary strip (clubbers, sections passed, awards ready, last club night), a clubber list grouped by club with guardian and grade details, a **Club Night Attendance** card where staff pick a night and a club, tick who came, and save (one saved night per date and club, shown in a recent-nights list), and a **Handbook Progress** card where the clubber and book choices show that book's sections as large buttons: a tap marks a section passed with a green check, a second tap unchecks it, and the date, leader, and award fields sit under an optional details line so the common action is one tap. A section with an award shows a *ready* badge and a **Mark Award Given** button, which is the list to take to the award table. Removing a clubber asks for confirmation and also clears that clubber's attendance and progress.
 
 A **Club Night Points** card scores the night. Staff pick the night and the club, then tick a box for each point a clubber earned: attendance, Bible, uniform, verse, handbook section, and bringing a friend by default. The total per clubber and the total for the night update as boxes are ticked, and the ticks stay as the box shows them on that date. One saved score exists per clubber and night, so re-opening a night shows its saved ticks, and pressing Save Points again replaces them. The point rules live in an **AWANA Point Rules** card on the Admin view, where staff can rename a rule, change its value, add a rule, or remove one; a saved night keeps the points it was given.
 

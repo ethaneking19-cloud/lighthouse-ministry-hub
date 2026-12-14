@@ -3722,6 +3722,82 @@ textarea[aria-invalid="true"],
   }
 }
 
+/* Handbook sections are big buttons, so a leader can tap them quickly. */
+.awana-sections {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+  gap: 10px;
+  margin: 10px 0 4px;
+}
+
+.awana-section-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 60px;
+  padding: 8px 6px;
+  border: 2px solid rgba(31, 61, 43, 0.22);
+  border-radius: 14px;
+  background: var(--surface-solid, #fffdf7);
+  color: var(--ink, #17211d);
+  font-family: inherit;
+  font-size: 1.3rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    background 120ms ease,
+    border-color 120ms ease,
+    color 120ms ease;
+}
+
+.awana-section-btn:hover {
+  border-color: var(--green, #1f6e4a);
+}
+
+.awana-section-btn[aria-pressed="true"] {
+  border-color: var(--green, #1f6e4a);
+  background: var(--green, #1f6e4a);
+  color: #fff;
+}
+
+.awana-sections__count,
+.awana-sections__status {
+  margin: 4px 0;
+  color: var(--ink-soft, #30423a);
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.awana-section-btn__mark {
+  font-size: 1.15rem;
+  line-height: 1;
+}
+
+.awana-more {
+  margin-top: 14px;
+  padding: 10px 14px;
+  border: 1px solid rgba(31, 61, 43, 0.12);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.4);
+}
+
+.awana-more summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+@media (max-width: 640px) {
+  .awana-sections {
+    grid-template-columns: repeat(auto-fill, minmax(64px, 1fr));
+  }
+
+  .awana-section-btn {
+    min-height: 54px;
+    font-size: 1.15rem;
+  }
+}
+
 /* ---- AWANA points and store night ---- */
 .awana-table-scroll {
   overflow-x: auto;

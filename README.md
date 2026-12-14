@@ -34,7 +34,7 @@ The layout is responsive from 1440 px down to 320 px. The sidebar is fixed on wi
 - Identify members who may need follow-up, with one-click paths into check-in.
 - Coordinate staff events, checklists, reminders, volunteers, documents, and donors.
 - Maintain community-resource records grouped by category.
-- Run a second ministry beside the outreach roster: AWANA clubbers grouped by club, saved club-night attendance, and handbook sections with the leader who signed them off, plus a list of awards to hand out. Clubber records are stored apart from member records.
+- Run a second ministry beside the outreach roster: AWANA clubbers grouped by club, saved club-night attendance, and handbook sections that a leader taps on and off as big buttons, plus a list of awards to hand out. Clubber records are stored apart from member records.
 - Score an AWANA club night from editable point rules, show each clubber's balance, and run store night: prizes with point prices, a spending record, a new club year that starts every balance at zero, and a printable store sheet.
 - Produce range-based reports, printable reports, spreadsheet exports, and JSON backups.
 - Use validation, correction controls, administrative logs, and restore tools.

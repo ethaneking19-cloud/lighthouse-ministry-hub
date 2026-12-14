@@ -71,6 +71,18 @@ const AWANA_LEGACY_BOOKS = {
   "Journey Book": "Faith Foundation (entrance)",
 };
 
+// How many sections each handbook shows as buttons. Change a number here when
+// a book has more or fewer sections. Any other book uses AWANA_DEFAULT_SECTIONS.
+const AWANA_SECTION_COUNTS = {
+  "Puggles Activity Book": 8,
+  "Apple Acres (entrance)": 6,
+  "Flight 3:16 (entrance)": 6,
+  "Start Zone (entrance)": 8,
+  "Trek Check (entrance)": 6,
+  "Faith Foundation (entrance)": 8,
+};
+const AWANA_DEFAULT_SECTIONS = 12;
+
 // A club night is scored from these rules. Each rule keeps a fixed id, so a
 // saved night still shows the right points after a label or value changes.
 const AWANA_DEFAULT_RULES = [
@@ -600,10 +612,14 @@ const elements = {
   awanaSaveAttendance: document.querySelector("#awana-save-attendance"),
   awanaAttendanceStatus: document.querySelector("#awana-attendance-status"),
   awanaSessionHistory: document.querySelector("#awana-session-history"),
-  awanaProgressForm: document.querySelector("#awana-progress-form"),
   awanaProgressClubber: document.querySelector("#awana-progress-clubber"),
   awanaProgressBook: document.querySelector("#awana-progress-book"),
   awanaProgressDate: document.querySelector("#awana-progress-date"),
+  awanaProgressLeader: document.querySelector("#awana-progress-leader"),
+  awanaProgressAward: document.querySelector("#awana-progress-award"),
+  awanaProgressSections: document.querySelector("#awana-progress-sections"),
+  awanaProgressCount: document.querySelector("#awana-progress-count"),
+  awanaProgressStatus: document.querySelector("#awana-progress-status"),
   awanaProgressList: document.querySelector("#awana-progress-list"),
   awanaPointsDate: document.querySelector("#awana-points-date"),
   awanaPointsClub: document.querySelector("#awana-points-club"),
@@ -1966,6 +1982,28 @@ function getAwanaBooks(club) {
   return AWANA_BOOKS[club] || AWANA_BOOKS["T&T"];
 }
 
+function getAwanaSectionCount(book) {
+  return AWANA_SECTION_COUNTS[book] || AWANA_DEFAULT_SECTIONS;
+}
+
+// Older records store the section as typed, for example "1:4". The buttons use
+// the number at the end, so a saved "1:4" still shows as section 4 passed.
+function awanaSectionNumber(value) {
+  return String(value || "")
+    .trim()
+    .split(":")
+    .pop();
+}
+
+function awanaProgressEntryFor(clubberId, book, section) {
+  return (state.awana.progress || []).find(
+    (entry) =>
+      entry.clubberId === clubberId &&
+      entry.book === book &&
+      awanaSectionNumber(entry.section) === String(section)
+  );
+}
+
 function formatAwanaDate(value) {
   if (!value) return "";
   const parsed = new Date(`${value}T00:00:00`);
@@ -2184,6 +2222,101 @@ function renderAwanaAttendance() {
     .join("");
 }
 
+function renderAwanaSectionButtons() {
+  const wrap = elements.awanaProgressSections;
+  if (!wrap) return;
+  const clubberId = elements.awanaProgressClubber
+    ? elements.awanaProgressClubber.value
+    : "";
+  const book = elements.awanaProgressBook ? elements.awanaProgressBook.value : "";
+  wrap.innerHTML = "";
+  if (!clubberId) {
+    wrap.innerHTML =
+      "<p class='hint'>Add a clubber on the list above. The section buttons then show here.</p>";
+    if (elements.awanaProgressCount) elements.awanaProgressCount.textContent = "";
+    return;
+  }
+
+  const total = getAwanaSectionCount(book);
+  let passed = 0;
+  for (let index = 1; index <= total; index += 1) {
+    const section = String(index);
+    const entry = awanaProgressEntryFor(clubberId, book, section);
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "awana-section-btn";
+    button.dataset.section = section;
+    if (entry) passed += 1;
+    button.setAttribute("aria-pressed", entry ? "true" : "false");
+    button.setAttribute(
+      "aria-label",
+      entry
+        ? `Section ${section}, passed. Tap to undo.`
+        : `Section ${section}, not passed. Tap to mark passed.`
+    );
+    button.innerHTML = entry
+      ? `<span class="awana-section-btn__mark" aria-hidden="true">✓</span>${section}`
+      : section;
+    wrap.append(button);
+  }
+  if (elements.awanaProgressCount) {
+    elements.awanaProgressCount.textContent = `${passed} of ${total} sections passed in ${book}.`;
+  }
+}
+
+function toggleAwanaSection(section) {
+  const clubberId = elements.awanaProgressClubber
+    ? elements.awanaProgressClubber.value
+    : "";
+  const book = elements.awanaProgressBook ? elements.awanaProgressBook.value : "";
+  if (!clubberId || !book) return;
+  const name = getAwanaClubberName(clubberId);
+  const existing = awanaProgressEntryFor(clubberId, book, section);
+
+  if (existing) {
+    state.awana.progress = (state.awana.progress || []).filter(
+      (entry) => entry !== existing
+    );
+    logAdminAction(
+      "Handbook Section",
+      `${name} section ${section} unchecked in ${book}`
+    );
+  } else {
+    state.awana.progress.push({
+      id: crypto.randomUUID(),
+      clubberId,
+      book,
+      section: String(section),
+      datePassed:
+        (elements.awanaProgressDate && elements.awanaProgressDate.value) ||
+        awanaToday(),
+      leader: elements.awanaProgressLeader
+        ? elements.awanaProgressLeader.value.trim()
+        : "",
+      award: elements.awanaProgressAward
+        ? elements.awanaProgressAward.value.trim()
+        : "",
+      awarded: false,
+      recordedAt: new Date().toISOString(),
+    });
+    logAdminAction("Handbook Section", `${name} passed ${section} in ${book}`);
+  }
+
+  saveState();
+  renderAwana();
+  const fresh = elements.awanaProgressSections
+    ? elements.awanaProgressSections.querySelector(
+        `.awana-section-btn[data-section="${section}"]`
+      )
+    : null;
+  if (fresh) fresh.focus();
+  if (elements.awanaProgressStatus) {
+    elements.awanaProgressStatus.textContent = existing
+      ? `Section ${section} is unchecked for ${name}.`
+      : `Section ${section} is checked for ${name}.`;
+  }
+}
+
 function renderAwanaProgress() {
   if (!elements.awanaProgressList) return;
   const clubbers = state.awana.clubbers || [];
@@ -2208,6 +2341,7 @@ function renderAwanaProgress() {
   if (elements.awanaProgressDate && !elements.awanaProgressDate.value) {
     elements.awanaProgressDate.value = awanaToday();
   }
+  renderAwanaSectionButtons();
 
   const entries = [...(state.awana.progress || [])].sort((a, b) =>
     String(b.datePassed).localeCompare(String(a.datePassed))
@@ -2359,36 +2493,23 @@ if (elements.awanaSaveAttendance) {
 
 if (elements.awanaProgressClubber) {
   elements.awanaProgressClubber.addEventListener("change", () => {
+    if (elements.awanaProgressStatus) elements.awanaProgressStatus.textContent = "";
     renderAwanaProgress();
   });
 }
 
-if (elements.awanaProgressForm) {
-  elements.awanaProgressForm.addEventListener("submit", (event) => {
-    event.preventDefault();
-    const formData = new FormData(elements.awanaProgressForm);
-    const clubberId = String(formData.get("clubberId") || "");
-    const section = String(formData.get("section") || "").trim();
-    if (!clubberId || !section) return;
-    state.awana.progress.push({
-      id: crypto.randomUUID(),
-      clubberId,
-      book: String(formData.get("book") || ""),
-      section,
-      datePassed: String(formData.get("datePassed") || "") || awanaToday(),
-      leader: String(formData.get("leader") || "").trim(),
-      award: String(formData.get("award") || "").trim(),
-      awarded: false,
-      recordedAt: new Date().toISOString(),
-    });
-    elements.awanaProgressForm.reset();
-    if (elements.awanaProgressDate) elements.awanaProgressDate.value = awanaToday();
-    logAdminAction(
-      "Handbook Section",
-      `${getAwanaClubberName(clubberId)} passed ${section}`
-    );
-    saveState();
-    renderAwana();
+if (elements.awanaProgressBook) {
+  elements.awanaProgressBook.addEventListener("change", () => {
+    if (elements.awanaProgressStatus) elements.awanaProgressStatus.textContent = "";
+    renderAwanaProgress();
+  });
+}
+
+if (elements.awanaProgressSections) {
+  elements.awanaProgressSections.addEventListener("click", (event) => {
+    const button = event.target.closest(".awana-section-btn");
+    if (!button) return;
+    toggleAwanaSection(button.dataset.section);
   });
 }
 
