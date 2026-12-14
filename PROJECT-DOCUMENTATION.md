@@ -32,14 +32,14 @@ Lighthouse Ministry Hub is a **static single-page application** with an optional
 
 | Layer | Technology | Notes |
 |---|---|---|
-| Markup | `index.html` (1,381 lines) | One page holds every view; a hash router shows one view at a time |
-| Styling | `styles.css` (3,984 lines) | Custom design system; no CSS framework |
-| Application logic | `app.js` (8,868 lines) | Plain JavaScript, no build step, no bundler |
+| Markup | `index.html` (1,386 lines) | One page holds every view; a hash router shows one view at a time |
+| Styling | `styles.css` (4,034 lines) | Custom design system; no CSS framework |
+| Application logic | `app.js` (8,876 lines) | Plain JavaScript, no build step, no bundler |
 | Spreadsheet export | `xlsx.full.min.js` (vendored SheetJS) | Client-side `.xlsx` generation |
 | DOCX extraction | `mammoth.browser.min.js` (vendored) | Reads uploaded Word documents |
 | Authentication and shared state | Supabase Auth + Postgres | Loaded from CDN, with a local config stub |
 
-Total shipped application source is roughly 14,233 lines across the three primary files.
+Total shipped application source is roughly 14,296 lines across the three primary files.
 
 There is **no build step**. The repository is published as static files, which keeps deployment simple and makes the project inspectable by an instructor or a future maintainer without a toolchain.
 
@@ -448,7 +448,7 @@ window.LIGHTHOUSE_SUPABASE_CONFIG = {
 
 **Signing in.** Open the site and sign in with your staff email and password.
 
-**Getting around.** The sidebar groups its links under two ministry headings. **Outreach Program** holds the eight outreach sections — Dashboard, Members, Check-In, Points & Rewards, Calendar & Tasks, Resources, Reports, and Admin — and **AWANA Ministry** holds AWANA Clubs. A third ministry is one more group in the same list. Each member also has a profile view, for nine routes in total. The address bar shows the current view (`#/dashboard`, `#/members`, and so on), so any screen can be bookmarked, reloaded, or shared, and the browser back button works. On a phone or narrow window the sidebar becomes a drawer behind the menu button in the top-left corner; press Escape to close it. Links in the dashboard's follow-up queue open the check-in view with that member already selected.
+**Getting around.** The sidebar keeps three rows at rest. **Outreach Program** opens a list of its seven sections: Dashboard, Members, Check-In, Points & Rewards, Calendar & Tasks, Resources, and Reports. **AWANA Clubs** goes straight to its page. **Overall** opens Admin, which serves both ministries, so an organization-wide tool does not sit inside a program's list. A third ministry is one more group. Each member also has a profile view, for nine routes in total. The address bar shows the current view (`#/dashboard`, `#/members`, and so on), so any screen can be bookmarked, reloaded, or shared, and the browser back button works. On a phone or narrow window the sidebar becomes a drawer behind the menu button in the top-left corner; press Escape to close it. Links in the dashboard's follow-up queue open the check-in view with that member already selected.
 
 **Adding a member.** Use **Add Member**; expand **Personal Information** for contact and emergency details. Required: first name, last name, and starting points.
 

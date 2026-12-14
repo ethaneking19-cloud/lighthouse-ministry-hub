@@ -3204,6 +3204,14 @@ function applyRoute(options = {}) {
     }
   });
 
+  // A closed group still shows that the current page is inside it.
+  document.querySelectorAll(".app-nav__group").forEach((group) => {
+    group.classList.toggle(
+      "has-current",
+      Boolean(group.querySelector('.app-nav__link[aria-current="page"]'))
+    );
+  });
+
   const title = APP_ROUTE_TITLES[route.page] || "Dashboard";
   if (elements.appPageTitle) elements.appPageTitle.textContent = title;
   document.title = `${title} - Lighthouse Ministry Hub`;
