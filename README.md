@@ -6,7 +6,7 @@ The project is maintained independently as Ethan King's senior project. It is de
 
 ## Interface at a glance
 
-The app is a static single-page application presented as a staff operations console: a fixed sidebar, a top bar that names the current view, and one focused view on screen at a time. Every view is a hash route, so any screen can be linked, bookmarked, reloaded, and reached with the browser back button.
+The app is a static single-page application presented as a staff operations console: a fixed sidebar with one group per ministry (Outreach Program and AWANA Ministry), a top bar that names the current view, and one focused view on screen at a time. Every view is a hash route, so any screen can be linked, bookmarked, reloaded, and reached with the browser back button.
 
 | Route | View | Contents |
 |---|---|---|
