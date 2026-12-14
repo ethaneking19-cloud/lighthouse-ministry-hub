@@ -17,7 +17,7 @@ The app is a static single-page application presented as a staff operations cons
 | `#/rewards` | Points & Rewards | Award points, redeem items with a running cart, recent point activity |
 | `#/calendar` | Calendar & Tasks | Month grid / Today / Next 30 days, event composer with checklists, shared staff reminders |
 | `#/resources` | Community Resources | Referral directory grouped by category, with search and a category count |
-| `#/awana` | AWANA Clubs | Club-year summary and links to each AWANA page |
+| `#/awana` | AWANA Clubs | Hero strip, KPI row, quick actions, and four overview panels, like the dashboard |
 | `#/awana-clubbers` | AWANA Clubbers | Roster by club with guardian and grade details |
 | `#/awana-attendance` | AWANA Attendance | Night and club, tick who came, save |
 | `#/awana-handbook` | AWANA Handbook | Sections as tap-on buttons, awards to hand out |

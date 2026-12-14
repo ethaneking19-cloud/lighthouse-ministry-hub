@@ -213,6 +213,38 @@
             </div>
           </header>
 
+          <header class="hero" data-page="awana">
+            <div class="hero__content">
+              <div class="hero__banner" aria-hidden="true"></div>
+              <p class="eyebrow">AWANA Ministry</p>
+              <h1>AWANA Clubs</h1>
+              <p class="subhead">
+                Clubbers, club nights, handbook sections, and points in one place.
+              </p>
+              <div class="hero__actions" role="group" aria-label="AWANA quick links">
+                <a class="hero__link" href="#/awana-clubbers">Add a clubber</a>
+                <a class="hero__link" href="#/awana-attendance">Take attendance</a>
+                <a class="hero__link" href="#/awana-handbook">Handbook sections</a>
+                <a class="hero__link" href="#/awana-reports">Point totals</a>
+              </div>
+            </div>
+            <div class="hero__card">
+              <p class="hero__card-label">This club year</p>
+              <div class="hero__stat">
+                <span class="hero__label">Clubbers</span>
+                <span id="awana-hero-clubbers" class="hero__value">0</span>
+              </div>
+              <div class="hero__stat">
+                <span class="hero__label">Club Year</span>
+                <span id="awana-hero-year" class="hero__value">-</span>
+              </div>
+              <div class="hero__stat">
+                <span class="hero__label">Points</span>
+                <span id="awana-hero-points" class="hero__value">0</span>
+              </div>
+            </div>
+          </header>
+
           <main class="grid" id="page-main" tabindex="-1">
         <section id="dashboard-kpis" class="kpi-row span-2" data-page="dashboard" aria-label="Today at a glance">
           <div class="stat-card">
@@ -1107,22 +1139,90 @@
           <div id="member-profile-root" class="member-profile"></div>
         </section>
 
-        <section id="awana-summary-card" class="card span-2" data-page="awana">
-          <div class="card__header">
-            <h2>AWANA Clubs</h2>
+        <section
+          id="awana-overview-kpis"
+          class="kpi-row span-2"
+          data-page="awana"
+          aria-label="AWANA at a glance"
+        >
+          <div class="stat-card">
+            <span class="stat-card__label">Clubbers</span>
+            <strong class="stat-card__value" id="awana-kpi-clubbers">0</strong>
           </div>
-          <p class="hint">
-            Club night records for the AWANA ministry. These clubbers are kept apart from the member
-            records, so points and care notes stay as they are.
-          </p>
-          <div id="awana-stats" class="awana-stats" aria-live="polite"></div>
-          <div class="awana-jump" role="group" aria-label="AWANA pages">
-            <a class="btn secondary" href="#/awana-clubbers">Clubbers</a>
-            <a class="btn secondary" href="#/awana-attendance">Attendance</a>
-            <a class="btn secondary" href="#/awana-handbook">Handbook</a>
-            <a class="btn secondary" href="#/awana-points">Club Night Points</a>
-            <a class="btn secondary" href="#/awana-reports">Reports</a>
-            <a class="btn secondary" href="#/awana-guides">Policies &amp; Guides</a>
+          <div class="stat-card">
+            <span class="stat-card__label">Club Nights Saved</span>
+            <strong class="stat-card__value" id="awana-kpi-nights">0</strong>
+          </div>
+          <div class="stat-card">
+            <span class="stat-card__label">Average Present</span>
+            <strong class="stat-card__value" id="awana-kpi-average">0</strong>
+          </div>
+          <div class="stat-card">
+            <span class="stat-card__label">Sections Passed</span>
+            <strong class="stat-card__value" id="awana-kpi-sections">0</strong>
+          </div>
+        </section>
+
+        <section id="awana-quick-actions" class="card card--quick span-2" data-page="awana">
+          <div class="card__header">
+            <h2>Quick Actions</h2>
+          </div>
+          <div class="quick-actions">
+            <a class="quick-action" href="#/awana-attendance">
+              <span>Take Attendance</span>
+              <strong>Night, club, who came</strong>
+            </a>
+            <a class="quick-action" href="#/awana-handbook">
+              <span>Handbook Sections</span>
+              <strong>Tap a section passed</strong>
+            </a>
+            <a class="quick-action" href="#/awana-points">
+              <span>Club Night Points</span>
+              <strong>Tick and save the night</strong>
+            </a>
+            <a class="quick-action" href="#/awana-reports">
+              <span>Point Totals</span>
+              <strong>Print for store night</strong>
+            </a>
+            <a class="quick-action" href="#/awana-guides">
+              <span>Policies &amp; Guides</span>
+              <strong>Rules and how-to notes</strong>
+            </a>
+          </div>
+        </section>
+
+        <section id="awana-overview-card" class="card span-2" data-page="awana">
+          <div class="card__header">
+            <h2>Club Night Overview</h2>
+          </div>
+          <div class="dashboard-panels dashboard-panels--home">
+            <div class="subsection-panel">
+              <div class="subsection-panel__header">
+                <h3>Needs Attention</h3>
+              </div>
+              <div id="awana-overview-alerts" class="dashboard-alerts" aria-live="polite"></div>
+            </div>
+            <div class="subsection-panel">
+              <div class="subsection-panel__header">
+                <h3>Missing From the Last Night</h3>
+                <a class="subsection-panel__link" href="#/awana-attendance">Attendance</a>
+              </div>
+              <div id="awana-overview-absent" class="compact-list"></div>
+            </div>
+            <div class="subsection-panel">
+              <div class="subsection-panel__header">
+                <h3>Awards to Hand Out</h3>
+                <a class="subsection-panel__link" href="#/awana-handbook">Handbook</a>
+              </div>
+              <div id="awana-overview-awards" class="compact-list"></div>
+            </div>
+            <div class="subsection-panel">
+              <div class="subsection-panel__header">
+                <h3>Recent Club Nights</h3>
+                <a class="subsection-panel__link" href="#/awana-reports">Reports</a>
+              </div>
+              <div id="awana-overview-nights" class="compact-list"></div>
+            </div>
           </div>
         </section>
 

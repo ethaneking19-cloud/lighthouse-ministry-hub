@@ -32,14 +32,14 @@ Lighthouse Ministry Hub is a **static single-page application** with an optional
 
 | Layer | Technology | Notes |
 |---|---|---|
-| Markup | `index.html` (1,460 lines) | One page holds every view; a hash router shows one view at a time |
-| Styling | `styles.css` (4,045 lines) | Custom design system; no CSS framework |
-| Application logic | `app.js` (8,987 lines) | Plain JavaScript, no build step, no bundler |
+| Markup | `index.html` (1,560 lines) | One page holds every view; a hash router shows one view at a time |
+| Styling | `styles.css` (4,052 lines) | Custom design system; no CSS framework |
+| Application logic | `app.js` (9,125 lines) | Plain JavaScript, no build step, no bundler |
 | Spreadsheet export | `xlsx.full.min.js` (vendored SheetJS) | Client-side `.xlsx` generation |
 | DOCX extraction | `mammoth.browser.min.js` (vendored) | Reads uploaded Word documents |
 | Authentication and shared state | Supabase Auth + Postgres | Loaded from CDN, with a local config stub |
 
-Total shipped application source is roughly 14,492 lines across the three primary files.
+Total shipped application source is roughly 14,737 lines across the three primary files.
 
 There is **no build step**. The repository is published as static files, which keeps deployment simple and makes the project inspectable by an instructor or a future maintainer without a toolchain.
 
@@ -56,7 +56,7 @@ The application is no longer one long scrolling page. A small hash router (`APP_
 | `#/rewards` | Points & Rewards | Award points, redemption cart, recent point activity |
 | `#/calendar` | Calendar & Tasks | Month grid, today view, next 30 days, event composer with checklists, shared staff reminders |
 | `#/resources` | Community Resources | Category groups with counts, search, printable handouts |
-| `#/awana` | AWANA Clubs | Club-year summary cards and one-tap links to each AWANA page |
+| `#/awana` | AWANA Clubs | Hero strip, KPI row, quick actions, and four overview panels, laid out like the dashboard |
 | `#/awana-clubbers` | AWANA Clubbers | Clubber roster by club, with guardian and grade details |
 | `#/awana-attendance` | AWANA Attendance | Club-night attendance: pick the night and club, tick who came, save |
 | `#/awana-handbook` | AWANA Handbook | Handbook sections as tap-on buttons, awards to hand out |
@@ -232,7 +232,7 @@ Administrative records group the **Volunteer Directory** (areas covered, leaders
 - Because a restore is itself destructive, the sequence is: safety backup → staff confirmation → apply → save → log.
 
 ### 4.10 AWANA clubs
-**AWANA Clubs** is a second ministry inside the same application, for a club program rather than the outreach roster. Clubbers are stored in their own `awana` collection, so member points, visits, and care notes never change. The view is split into small pages, each with its own sidebar link, so a leader can go straight to the job at hand and does not scroll one long page: an overview (summary strip for clubbers, sections passed, awards ready, and last club night, plus one-tap links to the other pages), **Clubbers** (roster grouped by club with guardian and grade details), **Attendance** (pick a night and a club, tick who came, save; one saved night per date and club, shown in a recent-nights list), **Handbook** (the clubber and book choices show that book's sections as large buttons: a tap marks a section passed with a green check, a second tap unchecks it, and the date, leader, and award fields sit under an optional details line so the common action is one tap), and **Club Night Points**. A section with an award shows a *ready* badge and a **Mark Award Given** button, which is the list to take to the award table. Removing a clubber asks for confirmation and also clears that clubber's attendance and progress.
+**AWANA Clubs** is a second ministry inside the same application, for a club program rather than the outreach roster. Clubbers are stored in their own `awana` collection, so member points, visits, and care notes never change. The view is split into small pages, each with its own sidebar link, so a leader can go straight to the job at hand and does not scroll one long page: an overview laid out like the outreach dashboard (a hero strip with the club year, clubbers, and points; a KPI row for clubbers, saved nights, average present, and sections passed; quick actions; and four panels for needs attention, clubbers missing from the last night, awards to hand out, and recent club nights), **Clubbers** (roster grouped by club with guardian and grade details), **Attendance** (pick a night and a club, tick who came, save; one saved night per date and club, shown in a recent-nights list), **Handbook** (the clubber and book choices show that book's sections as large buttons: a tap marks a section passed with a green check, a second tap unchecks it, and the date, leader, and award fields sit under an optional details line so the common action is one tap), and **Club Night Points**. A section with an award shows a *ready* badge and a **Mark Award Given** button, which is the list to take to the award table. Removing a clubber asks for confirmation and also clears that clubber's attendance and progress.
 
 **AWANA Reports** counts this club year from the saved records: clubbers, saved club nights, average present, sections passed, points earned, points spent, and a line for each club. **Policies & Guides** holds the club rules, safety steps, and how-to notes as titled entries with an optional note; staff add and remove them, and they are stored with the AWANA records. **Security** is one page for both ministries: it names the sign-in mode, the signed-in staff member, the staff account count, and the latest access records, and it links to the full logs on Admin.
 

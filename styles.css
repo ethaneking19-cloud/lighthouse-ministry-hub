@@ -3683,6 +3683,13 @@ textarea[aria-invalid="true"],
   font-size: 1.35rem;
 }
 
+/* The club year is text, not a big number, so it stays on one line. */
+#awana-hero-year {
+  font-size: 1rem;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
 .awana-jump {
   display: flex;
   flex-wrap: wrap;

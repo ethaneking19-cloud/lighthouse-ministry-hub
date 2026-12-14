@@ -622,7 +622,17 @@ const elements = {
   resourceSearch: document.querySelector("#resource-search"),
   resourceForm: document.querySelector("#resource-form"),
   resourceList: document.querySelector("#resource-list"),
-  awanaStats: document.querySelector("#awana-stats"),
+  awanaHeroClubbers: document.querySelector("#awana-hero-clubbers"),
+  awanaHeroYear: document.querySelector("#awana-hero-year"),
+  awanaHeroPoints: document.querySelector("#awana-hero-points"),
+  awanaKpiClubbers: document.querySelector("#awana-kpi-clubbers"),
+  awanaKpiNights: document.querySelector("#awana-kpi-nights"),
+  awanaKpiAverage: document.querySelector("#awana-kpi-average"),
+  awanaKpiSections: document.querySelector("#awana-kpi-sections"),
+  awanaOverviewAlerts: document.querySelector("#awana-overview-alerts"),
+  awanaOverviewAbsent: document.querySelector("#awana-overview-absent"),
+  awanaOverviewAwards: document.querySelector("#awana-overview-awards"),
+  awanaOverviewNights: document.querySelector("#awana-overview-nights"),
   awanaRoster: document.querySelector("#awana-roster"),
   awanaClubberCount: document.querySelector("#awana-clubber-count"),
   awanaClubberForm: document.querySelector("#awana-clubber-form"),
@@ -2066,41 +2076,167 @@ function fillAwanaSelect(select, values, keepValue) {
   }
 }
 
-function renderAwanaStats() {
-  if (!elements.awanaStats) return;
+// The AWANA overview mirrors the outreach dashboard: a hero strip, a KPI row,
+// quick actions, and four short panels.
+function renderAwanaOverview() {
+  if (!elements.awanaHeroClubbers) return;
   const clubbers = state.awana.clubbers || [];
-  const sessions = [...(state.awana.sessions || [])].sort((a, b) =>
-    String(b.date).localeCompare(String(a.date))
+  const sessions = (state.awana.sessions || [])
+    .filter(awanaEntryInCurrentYear)
+    .sort((a, b) => String(b.date).localeCompare(String(a.date)));
+  const progress = state.awana.progress || [];
+  const pointLog = (state.awana.pointLog || []).filter(awanaEntryInCurrentYear);
+  const points = pointLog.reduce((sum, entry) => sum + (Number(entry.total) || 0), 0);
+  const present = sessions.reduce(
+    (sum, entry) => sum + (entry.presentIds || []).length,
+    0
   );
-  const latest = sessions[0];
-  const latestTotal = latest
-    ? clubbers.filter((entry) => entry.club === latest.club).length
+  const average = sessions.length
+    ? Math.round((present / sessions.length) * 10) / 10
     : 0;
-  const awardsReady = (state.awana.progress || []).filter(
-    (entry) => entry.award && !entry.awarded
-  ).length;
+  const awardsReady = progress.filter((entry) => entry.award && !entry.awarded);
+  const latest = sessions[0];
+  const missing = latest
+    ? clubbers.filter(
+        (clubber) =>
+          clubber.club === latest.club &&
+          !(latest.presentIds || []).includes(clubber.id)
+      )
+    : [];
 
-  const cards = [
-    { label: "Clubbers", value: String(clubbers.length) },
-    { label: "Sections passed", value: String((state.awana.progress || []).length) },
-    { label: "Awards ready", value: String(awardsReady) },
-    {
-      label: "Last club night",
-      value: latest
-        ? `${(latest.presentIds || []).length}/${latestTotal} present`
-        : "No nights saved",
-    },
-  ];
+  elements.awanaHeroClubbers.textContent = String(clubbers.length);
+  if (elements.awanaHeroYear) {
+    elements.awanaHeroYear.textContent =
+      state.awana.yearLabel || awanaCurrentYearLabel();
+  }
+  if (elements.awanaHeroPoints) {
+    elements.awanaHeroPoints.textContent = String(points);
+  }
+  if (elements.awanaKpiClubbers) {
+    elements.awanaKpiClubbers.textContent = String(clubbers.length);
+  }
+  if (elements.awanaKpiNights) {
+    elements.awanaKpiNights.textContent = String(sessions.length);
+  }
+  if (elements.awanaKpiAverage) {
+    elements.awanaKpiAverage.textContent = String(average);
+  }
+  if (elements.awanaKpiSections) {
+    elements.awanaKpiSections.textContent = String(progress.length);
+  }
 
-  elements.awanaStats.innerHTML = cards
-    .map(
-      (card) => `
-        <div class="awana-stat">
-          <span class="awana-stat__label">${escapeHtml(card.label)}</span>
-          <strong class="awana-stat__value">${escapeHtml(card.value)}</strong>
+  const alerts = [];
+  if (clubbers.length === 0) {
+    alerts.push({
+      title: "No clubbers yet",
+      detail: "Add the first clubber on the Clubbers page.",
+      type: "warning",
+    });
+  }
+  if (awardsReady.length) {
+    alerts.push({
+      title: `${awardsReady.length} award${
+        awardsReady.length === 1 ? "" : "s"
+      } to hand out`,
+      detail: awardsReady
+        .slice(0, 3)
+        .map((entry) => getAwanaClubberName(entry.clubberId))
+        .join(", "),
+      type: "warning",
+    });
+  }
+  if (latest && missing.length) {
+    alerts.push({
+      title: `${missing.length} clubber${missing.length === 1 ? "" : "s"} missing from the last night`,
+      detail: `${latest.club} on ${formatAwanaDate(latest.date)}`,
+    });
+  } else if (!latest && clubbers.length) {
+    alerts.push({
+      title: "No club night saved yet",
+      detail: "Take attendance to start the club year.",
+    });
+  }
+  if (!alerts.length) {
+    alerts.push({
+      title: "Everything looks current",
+      detail: "Attendance, sections, and points are up to date.",
+    });
+  }
+  if (elements.awanaOverviewAlerts) {
+    elements.awanaOverviewAlerts.innerHTML = alerts
+      .map(
+        (alert) => `
+        <div class="alert-card ${alert.type || ""}">
+          <div><strong>${escapeHtml(alert.title)}</strong><span>${escapeHtml(
+            alert.detail
+          )}</span></div>
         </div>`
-    )
-    .join("");
+      )
+      .join("");
+  }
+
+  if (elements.awanaOverviewAbsent) {
+    if (!latest) {
+      elements.awanaOverviewAbsent.innerHTML =
+        "<p class='hint'>Save a club night to see who was missing.</p>";
+    } else if (missing.length === 0) {
+      elements.awanaOverviewAbsent.innerHTML =
+        "<p class='hint'>Every clubber in this club came to the last night.</p>";
+    } else {
+      elements.awanaOverviewAbsent.innerHTML = missing
+        .slice(0, 6)
+        .map(
+          (clubber) => `
+          <div class="person__entry">
+            <strong>${escapeHtml(
+              `${clubber.firstName} ${clubber.lastName}`.trim()
+            )}</strong><br />
+            <span class="hint">${escapeHtml(latest.club)} &middot; ${escapeHtml(
+              formatAwanaDate(latest.date)
+            )}</span>
+          </div>`
+        )
+        .join("");
+    }
+  }
+
+  if (elements.awanaOverviewAwards) {
+    elements.awanaOverviewAwards.innerHTML = awardsReady.length
+      ? awardsReady
+          .slice(0, 6)
+          .map(
+            (entry) => `
+          <div class="person__entry">
+            <strong>${escapeHtml(
+              getAwanaClubberName(entry.clubberId)
+            )}</strong><br />
+            <span class="hint">${escapeHtml(
+              `${entry.award} \u00b7 ${entry.book || "Book"} ${entry.section || ""}`.trim()
+            )}</span>
+          </div>`
+          )
+          .join("")
+      : "<p class='hint'>No awards ready. Add an award when a section is signed off.</p>";
+  }
+
+  if (elements.awanaOverviewNights) {
+    elements.awanaOverviewNights.innerHTML = sessions.length
+      ? sessions
+          .slice(0, 4)
+          .map((entry) => {
+            const total = clubbers.filter(
+              (clubber) => clubber.club === entry.club
+            ).length;
+            const count = (entry.presentIds || []).length;
+            return `
+          <div class="person__entry">
+            <strong>${escapeHtml(formatAwanaDate(entry.date))}</strong><br />
+            <span class="hint">${escapeHtml(entry.club)} &middot; ${count} of ${total} present</span>
+          </div>`;
+          })
+          .join("")
+      : "<p class='hint'>No club nights saved yet.</p>";
+  }
 }
 
 function renderAwanaRoster() {
@@ -2434,7 +2570,7 @@ function renderAwanaProgress() {
 }
 
 function renderAwana() {
-  if (!elements.awanaStats) return;
+  if (!elements.awanaHeroClubbers) return;
   fillAwanaSelect(
     elements.awanaClubInput,
     AWANA_CLUBS.map((club) => ({ value: club, label: club }))
@@ -2447,7 +2583,7 @@ function renderAwana() {
     elements.awanaPointsClub,
     AWANA_CLUBS.map((club) => ({ value: club, label: club }))
   );
-  renderAwanaStats();
+  renderAwanaOverview();
   renderAwanaRoster();
   renderAwanaAttendance();
   renderAwanaPoints();
@@ -3905,6 +4041,8 @@ function renderBranding() {
   document.title = settings.hubName || DEFAULT_SETTINGS.hubName;
   document.querySelectorAll(".eyebrow").forEach((entry) => {
     if (entry.closest(".sensitive-modal")) return;
+    // The AWANA hero names its own ministry, not the outreach organization.
+    if (entry.closest('[data-page="awana"]')) return;
     entry.textContent = settings.organizationName;
   });
   const heroTitle = document.querySelector(".hero h1");
